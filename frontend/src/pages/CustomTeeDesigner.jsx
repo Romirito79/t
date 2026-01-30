@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { fabric } from 'fabric';
+import { Canvas, FabricImage, FabricText } from 'fabric';
 import { HexColorPicker } from 'react-colorful';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
