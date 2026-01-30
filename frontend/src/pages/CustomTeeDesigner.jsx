@@ -1,13 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Canvas, FabricImage, FabricText } from 'fabric';
 import { HexColorPicker } from 'react-colorful';
-import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
-import { Textarea } from '../components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
 import { toast } from '../hooks/use-toast';
 import axios from 'axios';
-import { Loader2, Upload, Wand2, Type, FlipHorizontal, FlipVertical, RotateCw, RotateCcw, Trash2, ZoomIn, ZoomOut, MoveHorizontal, MoveVertical } from 'lucide-react';
+import { Loader2, Upload, Wand2, Type, FlipHorizontal, FlipVertical, RotateCw, RotateCcw, Trash2, ZoomIn, ZoomOut } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -15,6 +12,7 @@ const API = `${BACKEND_URL}/api`;
 const CustomTeeDesigner = () => {
   const canvasRef = useRef(null);
   const [canvas, setCanvas] = useState(null);
+  const [maskImage, setMaskImage] = useState(null);
   const [selectedStyle, setSelectedStyle] = useState('black');
   const [uploadedImages, setUploadedImages] = useState([]);
   const [aiPrompt, setAiPrompt] = useState('');
@@ -38,17 +36,12 @@ const CustomTeeDesigner = () => {
   const [selectedFlames, setSelectedFlames] = useState('none');
   const [selectedStars, setSelectedStars] = useState('none');
   const [selectedLightning, setSelectedLightning] = useState('none');
-  const [selectedRainbow, setSelectedRainbow] = useState('none');
-  const [selectedTexture, setSelectedTexture] = useState('none');
   const [showSizeModal, setShowSizeModal] = useState(false);
 
+  // Only show Black and Green t-shirts
   const shirtStyles = [
-    { id: 'black', name: 'Black Vintage Tee', image: '/vintagetee/artwork/black_icon.webp' },
-    { id: 'white', name: 'White Vintage Tee', image: '/vintagetee/artwork/white_icon.webp' },
-    { id: 'green', name: 'Green Vintage Tee', image: '/vintagetee/artwork/green_tee_icon.webp' },
-    { id: 'pink', name: 'Pink Vintage Tee', image: '/vintagetee/artwork/pink_tee_icon.webp' },
-    { id: 'black-crew', name: 'Black Crew', image: '/vintagetee/artwork/black_crew_icon.webp' },
-    { id: 'white-crew', name: 'White Crew', image: '/vintagetee/artwork/marle_crew_icon.webp' }
+    { id: 'black', name: 'Black Vintage Tee', image: '/vintagetee/artwork/black_icon.webp', tshirtImage: '/blackfront.jpeg' },
+    { id: 'green', name: 'Green Vintage Tee', image: '/vintagetee/artwork/green_tee_icon.webp', tshirtImage: '/greenfront.jpeg' }
   ];
 
   const imageStyles = [
@@ -59,11 +52,49 @@ const CustomTeeDesigner = () => {
     { id: 'glow', name: 'GLOW' }
   ];
 
-  const textStyles = Array.from({ length: 10 }, (_, i) => ({
-    id: `style${i + 1}`,
-    name: `Style ${i + 1}`,
-    thumb: `/images/text_styles_ai/thumbs/${[85, 88, 69, 84, 86, 36, 32, 41, 48, 56][i]}-*.webp`
-  }));
+  // Get all text styles from the thumbs folder
+  const textStyles = [
+    { id: '16', name: 'Style 13', file: '16-Style_13-1757663272.webp' },
+    { id: '19', name: 'Style 16', file: '19-style_16-1757663312.webp' },
+    { id: '22', name: 'Style 19', file: '22-Style_19-1757663594.webp' },
+    { id: '23', name: 'Y2K SWIRL', file: '23-Y2K_SWIRL-1757664096.webp' },
+    { id: '29', name: 'GRADIENT ICE', file: '29-GRADIENT_ICE-1757665433.webp' },
+    { id: '32', name: 'BLADE', file: '32-BLADE-1757666341.webp' },
+    { id: '33', name: 'GRADIENT FONT', file: '33-GRADIENT_FONT-1757666450.webp' },
+    { id: '36', name: 'WHITE GRADIENT', file: '36-WHITE_GRADIENT-1757720084.webp' },
+    { id: '38', name: 'BLUE OLD', file: '38-BLUE_OLD-1757979109.webp' },
+    { id: '39', name: 'SHINNY', file: '39-SHINNY-1757722128.webp' },
+    { id: '40', name: 'ROMAN', file: '40-ROMAN-1757722293.webp' },
+    { id: '41', name: 'THRASHER', file: '41-THRASHER-1757722445.webp' },
+    { id: '42', name: 'BNW RECO', file: '42-BNW_RECO-1758002323.webp' },
+    { id: '43', name: 'NIKE', file: '43-NIKE-1757979364.webp' },
+    { id: '44', name: 'SHINNYSHINE', file: '44-SHINNYSHINE-1757980051.webp' },
+    { id: '46', name: 'LIGHTENING', file: '46-LIGHTENING-1757980474.webp' },
+    { id: '48', name: 'COUNTRY', file: '48-COUNTRY-1758001889.webp' },
+    { id: '49', name: 'Gold Bling', file: '49-Gold_Bling-1758001764.webp' },
+    { id: '50', name: 'DOUBLE GOLD', file: '50-DOUBLE_GOLD-1757980698.webp' },
+    { id: '52', name: 'FLAMEBOY', file: '52-FLAMEBOY-1758175105.webp' },
+    { id: '53', name: 'STREETART', file: '53-STREETART-1757667006.webp' },
+    { id: '54', name: 'BRIGHT', file: '54-BRIGHT-1757670326.webp' },
+    { id: '56', name: 'RACING', file: '56-RACING-1758019123.webp' },
+    { id: '57', name: 'SPORTS', file: '57-SPORTS-1758019720.webp' },
+    { id: '58', name: 'OLD STYLE', file: '58-OLD_STYLE-1758020501.webp' },
+    { id: '60', name: 'DOOM', file: '60-DOOM-1758076040.webp' },
+    { id: '61', name: 'COWBOY', file: '61-COWBOY-1767578343.webp' },
+    { id: '62', name: 'Style 62', file: '62--1758080948.webp' },
+    { id: '63', name: 'GIRLS', file: '63-GIRLS-1758186202.webp' },
+    { id: '64', name: 'STAR POWER', file: '64-STAR_POWER-1758242962.webp' },
+    { id: '65', name: 'GIRLY GIRL', file: '65-GIRLY_GIRL-1758242980.webp' },
+    { id: '66', name: 'HORROR 2', file: '66-HORROR_2-1758242995.webp' },
+    { id: '68', name: 'PINK CHROME', file: '68-PINK_CHRME-1758243763.webp' },
+    { id: '69', name: 'STRANGER 2', file: '69-STRANGER_2-1758256342.webp' },
+    { id: '81', name: 'BLUE AND WHITE', file: '81-BLUE_AND_WHITE-1767567877.webp' },
+    { id: '83', name: 'VDAY', file: '83-VDAY-1767568624.webp' },
+    { id: '84', name: 'CLASSIC SHINE', file: '84-CLASSIC_SHINE-1767582674.webp' },
+    { id: '85', name: 'SILVER NEW', file: '85-SILVER_NEW-1767731036.webp' },
+    { id: '86', name: 'STREET ART NEW', file: '86-STREET_ART_NEW-1767826459.webp' },
+    { id: '88', name: 'ROMAN RED', file: '88-ROMAN_RED-1768964581.webp' }
+  ];
 
   const backgrounds = Array.from({ length: 37 }, (_, i) => ({
     id: i + 1,
@@ -87,8 +118,13 @@ const CustomTeeDesigner = () => {
         height: 500,
         backgroundColor: '#f5f5f5'
       });
+      
       setCanvas(fabricCanvas);
-      loadShirtBackground(fabricCanvas);
+      
+      // Load mask image first, then t-shirt
+      loadMaskImage(fabricCanvas).then(() => {
+        loadShirtBackground('black', fabricCanvas);
+      });
       
       return () => {
         fabricCanvas.dispose();
@@ -96,9 +132,42 @@ const CustomTeeDesigner = () => {
     }
   }, [canvas]);
 
-  const loadShirtBackground = (canvasInstance = canvas) => {
-    if (canvasInstance) {
-      FabricImage.fromURL('/blackfront.jpeg', { crossOrigin: 'anonymous' }).then((img) => {
+  const loadMaskImage = async (canvasInstance = canvas) => {
+    if (!canvasInstance) return;
+    
+    return new Promise((resolve) => {
+      FabricImage.fromURL('/mask.png', { crossOrigin: 'anonymous' }).then((img) => {
+        // Center the mask on the canvas
+        const scale = Math.min(
+          (canvasInstance.width * 0.6) / img.width,
+          (canvasInstance.height * 0.7) / img.height
+        );
+        
+        img.set({
+          left: canvasInstance.width / 2,
+          top: canvasInstance.height / 2,
+          scaleX: scale,
+          scaleY: scale,
+          originX: 'center',
+          originY: 'center',
+          selectable: false,
+          evented: false,
+          opacity: 0.3,
+          globalCompositeOperation: 'destination-in'
+        });
+        
+        setMaskImage(img);
+        canvasInstance.add(img);
+        canvasInstance.renderAll();
+        resolve();
+      });
+    });
+  };
+
+  const loadShirtBackground = (styleId, canvasInstance = canvas) => {
+    const style = shirtStyles.find(s => s.id === styleId);
+    if (style && canvasInstance) {
+      FabricImage.fromURL(style.tshirtImage, { crossOrigin: 'anonymous' }).then((img) => {
         const scale = Math.min(
           canvasInstance.width / img.width,
           canvasInstance.height / img.height
@@ -114,10 +183,40 @@ const CustomTeeDesigner = () => {
           originX: 'center',
           originY: 'center'
         });
+        
         canvasInstance.backgroundImage = img;
         canvasInstance.renderAll();
       });
     }
+  };
+
+  const handleStyleChange = (styleId) => {
+    setSelectedStyle(styleId);
+    loadShirtBackground(styleId);
+  };
+
+  const ensureWithinMask = (obj) => {
+    if (!canvas || !maskImage) return;
+    
+    // Get mask boundaries
+    const maskBounds = maskImage.getBoundingRect();
+    const objBounds = obj.getBoundingRect();
+    
+    // Check if object is outside mask boundaries
+    if (objBounds.left < maskBounds.left) {
+      obj.left += (maskBounds.left - objBounds.left);
+    }
+    if (objBounds.top < maskBounds.top) {
+      obj.top += (maskBounds.top - objBounds.top);
+    }
+    if (objBounds.left + objBounds.width > maskBounds.left + maskBounds.width) {
+      obj.left -= ((objBounds.left + objBounds.width) - (maskBounds.left + maskBounds.width));
+    }
+    if (objBounds.top + objBounds.height > maskBounds.top + maskBounds.height) {
+      obj.top -= ((objBounds.top + objBounds.height) - (maskBounds.top + maskBounds.height));
+    }
+    
+    canvas.renderAll();
   };
 
   const handleImageUpload = async (e) => {
@@ -160,6 +259,7 @@ const CustomTeeDesigner = () => {
       });
       canvas.add(img);
       canvas.setActiveObject(img);
+      ensureWithinMask(img);
       canvas.renderAll();
     });
   };
@@ -198,12 +298,18 @@ const CustomTeeDesigner = () => {
 
     canvas.add(fabricText);
     canvas.setActiveObject(fabricText);
+    ensureWithinMask(fabricText);
     canvas.renderAll();
   };
 
   const generateStylizedText = async () => {
-    if (!stylizedText.trim() || !selectedTextStyle) {
-      toast({ title: 'Please enter text and select a style', variant: 'destructive' });
+    if (!stylizedText.trim()) {
+      toast({ title: 'Please enter text', variant: 'destructive' });
+      return;
+    }
+
+    if (!selectedTextStyle) {
+      toast({ title: 'Please select a text style', variant: 'destructive' });
       return;
     }
 
@@ -267,14 +373,17 @@ const CustomTeeDesigner = () => {
         break;
       case 'delete':
         canvas.remove(activeObject);
-        break;
+        canvas.renderAll();
+        return;
     }
+    
+    ensureWithinMask(activeObject);
     canvas.renderAll();
   };
 
   const clearDesign = () => {
     if (!canvas) return;
-    const objects = canvas.getObjects().filter(obj => obj !== canvas.backgroundImage);
+    const objects = canvas.getObjects().filter(obj => obj !== canvas.backgroundImage && obj !== maskImage);
     objects.forEach(obj => canvas.remove(obj));
     canvas.renderAll();
     setUploadedImages([]);
@@ -433,14 +542,14 @@ const CustomTeeDesigner = () => {
 
           {/* Style Selection */}
           <div style={sectionStyle}>
-            <h3 style={headingStyle}>STYLE: VINTAGE WASH BLACK T-SHIRT</h3>
+            <h3 style={headingStyle}>STYLE: {selectedStyle === 'black' ? 'VINTAGE WASH BLACK T-SHIRT' : 'VINTAGE WASH GREEN T-SHIRT'}</h3>
             <div style={{ backgroundColor: '#e8f5e9', padding: '15px', borderRadius: '8px' }}>
               <h4 style={{ margin: '0 0 15px 0', fontSize: '16px', fontWeight: 'bold' }}>CHOOSE YOUR STYLE</h4>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '10px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
                 {shirtStyles.map(style => (
                   <button
                     key={style.id}
-                    onClick={() => setSelectedStyle(style.id)}
+                    onClick={() => handleStyleChange(style.id)}
                     style={{
                       padding: '8px',
                       border: selectedStyle === style.id ? '3px solid #000' : '2px solid #ddd',
@@ -729,12 +838,12 @@ const CustomTeeDesigner = () => {
                 overflowY: 'auto',
                 padding: '5px'
               }}>
-                {Array.from({ length: 40 }, (_, i) => (
+                {textStyles.map(style => (
                   <button
-                    key={i}
-                    onClick={() => setSelectedTextStyle(`style${i + 1}`)}
+                    key={style.id}
+                    onClick={() => setSelectedTextStyle(style.id)}
                     style={{
-                      border: selectedTextStyle === `style${i + 1}` ? '3px solid #ff9800' : '2px solid #ddd',
+                      border: selectedTextStyle === style.id ? '3px solid #ff9800' : '2px solid #ddd',
                       borderRadius: '8px',
                       padding: '8px',
                       backgroundColor: '#000',
@@ -743,12 +852,14 @@ const CustomTeeDesigner = () => {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: '#fff',
-                      fontSize: '12px',
-                      fontWeight: 'bold'
+                      overflow: 'hidden'
                     }}
                   >
-                    ABCD
+                    <img 
+                      src={`/text_styles/${style.file}`} 
+                      alt={style.name} 
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
                   </button>
                 ))}
               </div>
