@@ -484,7 +484,7 @@ const CustomTeeDesigner = () => {
           {/* T-Shirt Preview */}
           <div style={{ backgroundColor: '#f5f5f5', padding: '20px', borderRadius: '8px', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '550px', position: 'relative' }}>
             <div style={{ position: 'relative', display: 'inline-block' }}>
-              <img src={tshirtImage} alt=\"T-shirt mockup\" style={{ maxWidth: '100%', height: 'auto', display: 'block' }} crossOrigin=\"anonymous\" />
+              <img src={tshirtImage} alt="T-shirt mockup" style={{ maxWidth: '100%', height: 'auto', display: 'block' }} crossOrigin="anonymous" />
               <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', pointerEvents: 'all' }}>
                 <canvas ref={canvasRef} style={{ display: 'block', border: '1px dashed rgba(0,0,0,0.1)' }} />
               </div>
