@@ -186,7 +186,7 @@ const CustomTeeDesigner = () => {
   const addTextToCanvas = (text, options = {}) => {
     if (!canvas || !text.trim()) return;
 
-    const fabricText = new fabric.Text(text, {
+    const fabricText = new FabricText(text, {
       left: canvas.width / 2,
       top: options.top || canvas.height / 2,
       fill: options.fill || textColor,
