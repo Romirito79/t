@@ -495,47 +495,47 @@ const CustomTeeDesigner = () => {
           <div style={{ marginTop: '20px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '8px' }}>
               <button onClick={() => manipulateObject('flipH')} style={toolButtonStyle}>
-                <img src=\"/vintagetee/artwork/tools_icons/flip_horizontal.png\" alt=\"Flip H\" style={{ width: '20px', height: '20px' }} />
+                <img src="/vintagetee/artwork/tools_icons/flip_horizontal.png" alt="Flip H" style={{ width: '20px', height: '20px' }} />
               </button>
               <button onClick={() => manipulateObject('left')} style={toolButtonStyle}>
-                <img src=\"/vintagetee/artwork/tools_icons/left.png\" alt=\"Left\" style={{ width: '20px', height: '20px' }} />
+                <img src="/vintagetee/artwork/tools_icons/left.png" alt="Left" style={{ width: '20px', height: '20px' }} />
               </button>
               <button onClick={() => manipulateObject('up')} style={toolButtonStyle}>
-                <img src=\"/vintagetee/artwork/tools_icons/up.png\" alt=\"Up\" style={{ width: '20px', height: '20px' }} />
+                <img src="/vintagetee/artwork/tools_icons/up.png" alt="Up" style={{ width: '20px', height: '20px' }} />
               </button>
               <button onClick={() => manipulateObject('bigger')} style={toolButtonStyle}>
-                <img src=\"/vintagetee/artwork/tools_icons/bigger.png\" alt=\"Bigger\" style={{ width: '20px', height: '20px' }} />
+                <img src="/vintagetee/artwork/tools_icons/bigger.png" alt="Bigger" style={{ width: '20px', height: '20px' }} />
               </button>
               <button onClick={() => manipulateObject('rotateRight')} style={toolButtonStyle}>
-                <img src=\"/vintagetee/artwork/tools_icons/rotate_clockwise.png\" alt=\"Rotate R\" style={{ width: '20px', height: '20px' }} />
+                <img src="/vintagetee/artwork/tools_icons/rotate_clockwise.png" alt="Rotate R" style={{ width: '20px', height: '20px' }} />
               </button>
               <button onClick={() => manipulateObject('forward')} style={toolButtonStyle}>
-                <img src=\"/vintagetee/artwork/tools_icons/forward.png\" alt=\"Forward\" style={{ width: '20px', height: '20px' }} />
+                <img src="/vintagetee/artwork/tools_icons/forward.png" alt="Forward" style={{ width: '20px', height: '20px' }} />
               </button>
               <button onClick={() => manipulateObject('delete')} style={toolButtonStyle}>
-                <img src=\"/vintagetee/artwork/tools_icons/delete.png\" alt=\"Delete\" style={{ width: '20px', height: '20px' }} />
+                <img src="/vintagetee/artwork/tools_icons/delete.png" alt="Delete" style={{ width: '20px', height: '20px' }} />
               </button>
 
               <button onClick={() => manipulateObject('flipV')} style={toolButtonStyle}>
-                <img src=\"/vintagetee/artwork/tools_icons/flip_vertical.png\" alt=\"Flip V\" style={{ width: '20px', height: '20px' }} />
+                <img src="/vintagetee/artwork/tools_icons/flip_vertical.png" alt="Flip V" style={{ width: '20px', height: '20px' }} />
               </button>
               <button onClick={() => manipulateObject('right')} style={toolButtonStyle}>
-                <img src=\"/vintagetee/artwork/tools_icons/right.png\" alt=\"Right\" style={{ width: '20px', height: '20px' }} />
+                <img src="/vintagetee/artwork/tools_icons/right.png" alt="Right" style={{ width: '20px', height: '20px' }} />
               </button>
               <button onClick={() => manipulateObject('down')} style={toolButtonStyle}>
-                <img src=\"/vintagetee/artwork/tools_icons/down.png\" alt=\"Down\" style={{ width: '20px', height: '20px' }} />
+                <img src="/vintagetee/artwork/tools_icons/down.png" alt="Down" style={{ width: '20px', height: '20px' }} />
               </button>
               <button onClick={() => manipulateObject('smaller')} style={toolButtonStyle}>
-                <img src=\"/vintagetee/artwork/tools_icons/smaller.png\" alt=\"Smaller\" style={{ width: '20px', height: '20px' }} />
+                <img src="/vintagetee/artwork/tools_icons/smaller.png" alt="Smaller" style={{ width: '20px', height: '20px' }} />
               </button>
               <button onClick={() => manipulateObject('rotateLeft')} style={toolButtonStyle}>
-                <img src=\"/vintagetee/artwork/tools_icons/rotate_anticlockwise.png\" alt=\"Rotate L\" style={{ width: '20px', height: '20px' }} />
+                <img src="/vintagetee/artwork/tools_icons/rotate_anticlockwise.png" alt="Rotate L" style={{ width: '20px', height: '20px' }} />
               </button>
               <button onClick={() => manipulateObject('backward')} style={toolButtonStyle}>
-                <img src=\"/vintagetee/artwork/tools_icons/back.png\" alt=\"Backward\" style={{ width: '20px', height: '20px' }} />
+                <img src="/vintagetee/artwork/tools_icons/back.png" alt="Backward" style={{ width: '20px', height: '20px' }} />
               </button>
               <button onClick={clearDesign} style={toolButtonStyle}>
-                <img src=\"/vintagetee/artwork/tools_icons/cancel.png\" alt=\"Clear\" style={{ width: '20px', height: '20px' }} />
+                <img src="/vintagetee/artwork/tools_icons/cancel.png" alt="Clear" style={{ width: '20px', height: '20px' }} />
               </button>
             </div>
           </div>
@@ -589,29 +589,29 @@ const CustomTeeDesigner = () => {
               </p>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '15px' }}>
-                <input type=\"checkbox\" id=\"keepOriginal\" checked={keepOriginal} onChange={(e) => setKeepOriginal(e.target.checked)} />
-                <label htmlFor=\"keepOriginal\" style={{ fontSize: '13px' }}>Do not remove background. (Keep Original)</label>
+                <input type="checkbox" id="keepOriginal" checked={keepOriginal} onChange={(e) => setKeepOriginal(e.target.checked)} />
+                <label htmlFor="keepOriginal" style={{ fontSize: '13px' }}>Do not remove background. (Keep Original)</label>
               </div>
 
               <div style={{ display: 'flex', gap: '10px', marginBottom: '15px', flexWrap: 'wrap' }}>
                 {imageStyles.map(style => (
                   <label key={style.id} style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13px' }}>
-                    <input type=\"radio\" name=\"imageStyle\" value={style.id} checked={selectedImageStyle === style.id} onChange={() => setSelectedImageStyle(style.id)} />
+                    <input type="radio" name="imageStyle" value={style.id} checked={selectedImageStyle === style.id} onChange={() => setSelectedImageStyle(style.id)} />
                     {style.name}
                   </label>
                 ))}
               </div>
 
               <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '2px dashed #00bcd4', borderRadius: '8px', padding: '30px', cursor: 'pointer', backgroundColor: '#fff', marginBottom: '15px' }}>
-                {isRemovingBg ? <Loader2 className=\"animate-spin\" size={40} /> : (<><Upload size={40} color=\"#00bcd4\" /><span style={{ marginTop: '10px', fontSize: '14px', fontWeight: 'bold' }}>Upload Photo</span></>)}
-                <input type=\"file\" style={{ display: 'none' }} accept=\"image/*\" multiple onChange={handleImageUpload} disabled={isRemovingBg || uploadedImages.length >= 8} />
+                {isRemovingBg ? <Loader2 className="animate-spin" size={40} /> : (<><Upload size={40} color="#00bcd4" /><span style={{ marginTop: '10px', fontSize: '14px', fontWeight: 'bold' }}>Upload Photo</span></>)}
+                <input type="file" style={{ display: 'none' }} accept="image/*" multiple onChange={handleImageUpload} disabled={isRemovingBg || uploadedImages.length >= 8} />
               </label>
 
               {uploadedImages.length > 0 && (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
                   {uploadedImages.map((img, idx) => (
                     <button key={idx} onClick={() => addImageToCanvas(img)} style={{ border: '2px solid #ddd', borderRadius: '8px', padding: '5px', backgroundColor: '#fff', cursor: 'pointer' }}>
-                      <img src={img} alt=\"Uploaded\" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+                      <img src={img} alt="Uploaded" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
                     </button>
                   ))}
                 </div>
@@ -628,7 +628,7 @@ const CustomTeeDesigner = () => {
               </h4>
               <p style={{ fontSize: '12px', color: '#666', margin: '0 0 10px 0' }}>Prompt Example: A basketball on fire flying through the air</p>
 
-              <textarea value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)} placeholder=\"Begin typing to generate an image\" style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', minHeight: '80px', fontSize: '13px', marginBottom: '10px' }} />
+              <textarea value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)} placeholder="Begin typing to generate an image" style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', minHeight: '80px', fontSize: '13px', marginBottom: '10px' }} />
               <button onClick={generateAIImage} disabled={isGenerating} style={{ width: '100%', padding: '12px', backgroundColor: '#000', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '14px', fontWeight: 'bold', cursor: 'pointer' }}>
                 {isGenerating ? 'Generating...' : 'Generate'}
               </button>
@@ -637,7 +637,7 @@ const CustomTeeDesigner = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginTop: '15px' }}>
                   {generatedImages.map((img, idx) => (
                     <button key={idx} onClick={() => addImageToCanvas(img)} style={{ border: '2px solid #ddd', borderRadius: '8px', padding: '5px', backgroundColor: '#fff', cursor: 'pointer' }}>
-                      <img src={img} alt=\"Generated\" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+                      <img src={img} alt="Generated" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
                     </button>
                   ))}
                 </div>
@@ -656,7 +656,7 @@ const CustomTeeDesigner = () => {
               <div style={{ marginBottom: '15px' }}>
                 <label style={{ fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '5px' }}>Main Text</label>
                 <div style={{ display: 'flex', gap: '8px' }}>
-                  <input type=\"text\" value={mainText} onChange={(e) => setMainText(e.target.value)} placeholder=\"Add your main text\" maxLength={20} style={{ flex: 1, padding: '8px', border: '1px solid #ddd', borderRadius: '4px', fontSize: '13px' }} />
+                  <input type="text" value={mainText} onChange={(e) => setMainText(e.target.value)} placeholder="Add your main text" maxLength={20} style={{ flex: 1, padding: '8px', border: '1px solid #ddd', borderRadius: '4px', fontSize: '13px' }} />
                   <Dialog>
                     <DialogTrigger asChild>
                       <button style={{ width: '40px', height: '40px', border: '2px solid #ddd', borderRadius: '4px', backgroundColor: textColor, cursor: 'pointer' }} />
@@ -667,7 +667,7 @@ const CustomTeeDesigner = () => {
                     </DialogContent>
                   </Dialog>
                 </div>
-                <input type=\"range\" min=\"12\" max=\"120\" value={mainTextSize} onChange={(e) => setMainTextSize(Number(e.target.value))} style={{ width: '100%', marginTop: '8px' }} />
+                <input type="range" min="12" max="120" value={mainTextSize} onChange={(e) => setMainTextSize(Number(e.target.value))} style={{ width: '100%', marginTop: '8px' }} />
                 <div style={{ textAlign: 'right', fontSize: '12px', color: '#666' }}>{mainTextSize}px</div>
               </div>
 
@@ -691,7 +691,7 @@ const CustomTeeDesigner = () => {
                 ))}
               </div>
 
-              <input type=\"text\" value={stylizedText} onChange={(e) => setStylizedText(e.target.value)} placeholder=\"Type your text here\" maxLength={20} style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', fontSize: '13px', marginBottom: '10px' }} />
+              <input type="text" value={stylizedText} onChange={(e) => setStylizedText(e.target.value)} placeholder="Type your text here" maxLength={20} style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', fontSize: '13px', marginBottom: '10px' }} />
               <button onClick={generateStylizedText} disabled={isGeneratingText} style={{ width: '100%', padding: '12px', backgroundColor: '#000', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '14px', fontWeight: 'bold', cursor: 'pointer' }}>
                 {isGeneratingText ? 'Generating...' : 'Generate'}
               </button>
