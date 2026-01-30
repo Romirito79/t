@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { toast } from '../hooks/use-toast';
 import axios from 'axios';
-import { Loader2, Upload, Wand2, Type, Image as ImageIcon, Sparkles, Trash2, Save, ShoppingCart } from 'lucide-react';
+import { Loader2, Upload, Wand2, Type, Image as ImageIcon, Sparkles, Trash2, Save, ShoppingCart, Palette, Layers } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -50,12 +50,12 @@ const CustomTeeDesigner = () => {
   const [selectedImageStyle, setSelectedImageStyle] = useState('none');
 
   const shirtStyles = [
-    { id: 'black', name: 'Vintage Wash Black T-shirt', image: '/vintagetee/artwork/black_icon.webp', bgImage: '/vintagetee/artwork/image_black.webp' },
-    { id: 'white', name: 'Vintage White T-shirt', image: '/vintagetee/artwork/white_icon.webp', bgImage: '/vintagetee/artwork/image_white.webp' },
-    { id: 'green', name: 'Vintage Green T-shirt', image: '/vintagetee/artwork/green_tee_icon.webp', bgImage: '/vintagetee/artwork/image_green.webp' },
-    { id: 'pink', name: 'Vintage Pink T-shirt', image: '/vintagetee/artwork/pink_tee_icon.webp', bgImage: '/vintagetee/artwork/image_pink.webp' },
-    { id: 'black-crew', name: 'Vintage Wash Black Crew', image: '/vintagetee/artwork/black_crew_icon.webp', bgImage: '/vintagetee/artwork/image_black_crew.webp' },
-    { id: 'white-crew', name: 'Vintage White Marle Crew', image: '/vintagetee/artwork/marle_crew_icon.webp', bgImage: '/vintagetee/artwork/image_marle_crew.webp' }
+    { id: 'black', name: 'Black Vintage Tee', image: '/vintagetee/artwork/black_icon.webp', bgImage: '/blackfront.jpeg' },
+    { id: 'white', name: 'White Vintage Tee', image: '/vintagetee/artwork/white_icon.webp', bgImage: '/vintagetee/artwork/image_white.webp' },
+    { id: 'green', name: 'Green Vintage Tee', image: '/vintagetee/artwork/green_tee_icon.webp', bgImage: '/vintagetee/artwork/image_green.webp' },
+    { id: 'pink', name: 'Pink Vintage Tee', image: '/vintagetee/artwork/pink_tee_icon.webp', bgImage: '/vintagetee/artwork/image_pink.webp' },
+    { id: 'black-crew', name: 'Black Crew Neck', image: '/vintagetee/artwork/black_crew_icon.webp', bgImage: '/vintagetee/artwork/image_black_crew.webp' },
+    { id: 'white-crew', name: 'White Marle Crew', image: '/vintagetee/artwork/marle_crew_icon.webp', bgImage: '/vintagetee/artwork/image_marle.webp' }
   ];
 
   const backgrounds = Array.from({ length: 37 }, (_, i) => ({
@@ -65,23 +65,16 @@ const CustomTeeDesigner = () => {
   }));
 
   const textStyles = [
-    { id: 'silver', name: 'SILVER NEW', thumb: '/images/text_styles_ai/thumbs/85-SILVER_NEW-1767731036.webp' },
-    { id: 'roman', name: 'ROMAN RED', thumb: '/images/text_styles_ai/thumbs/88-ROMAN_RED-1768964581.webp' },
-    { id: 'stranger', name: 'STRANGER 2', thumb: '/images/text_styles_ai/thumbs/69-STRANGER_2-1758256342.webp' },
-    { id: 'classic', name: 'CLASSIC SHINE', thumb: '/images/text_styles_ai/thumbs/84-CLASSIC_SHINE-1767582674.webp' },
-    { id: 'street', name: 'STREET ART', thumb: '/images/text_styles_ai/thumbs/86-STREET_ART_NEW-1767826459.webp' },
-    { id: 'gradient', name: 'WHITE GRADIENT', thumb: '/images/text_styles_ai/thumbs/36-WHITE_GRADIENT-1757720084.webp' },
-    { id: 'blue-white', name: 'BLUE AND WHITE', thumb: '/images/text_styles_ai/thumbs/81-BLUE_AND_WHITE-1767567877.webp' },
+    { id: 'silver', name: 'SILVER', thumb: '/images/text_styles_ai/thumbs/85-SILVER_NEW-1767731036.webp' },
+    { id: 'roman', name: 'ROMAN', thumb: '/images/text_styles_ai/thumbs/88-ROMAN_RED-1768964581.webp' },
+    { id: 'stranger', name: 'RETRO', thumb: '/images/text_styles_ai/thumbs/69-STRANGER_2-1758256342.webp' },
+    { id: 'classic', name: 'GOLD', thumb: '/images/text_styles_ai/thumbs/84-CLASSIC_SHINE-1767582674.webp' },
+    { id: 'street', name: 'STREET', thumb: '/images/text_styles_ai/thumbs/86-STREET_ART_NEW-1767826459.webp' },
+    { id: 'gradient', name: 'GRADIENT', thumb: '/images/text_styles_ai/thumbs/36-WHITE_GRADIENT-1757720084.webp' },
     { id: 'blade', name: 'BLADE', thumb: '/images/text_styles_ai/thumbs/32-BLADE-1757666341.webp' },
-    { id: 'thrasher', name: 'THRASHER', thumb: '/images/text_styles_ai/thumbs/41-THRASHER-1757722445.webp' },
-    { id: 'country', name: 'COUNTRY', thumb: '/images/text_styles_ai/thumbs/48-COUNTRY-1758001889.webp' }
-  ];
-
-  const valentines = [
-    { id: 'boyfriend', thumb: '/vintagetee/artwork/valentines/boyfriend_thumb.webp', full: '/vintagetee/artwork/valentines/boyfriend.webp' },
-    { id: 'girlfriend', thumb: '/vintagetee/artwork/valentines/girlfriend_thumb.webp', full: '/vintagetee/artwork/valentines/girlfriend.webp' },
-    { id: 'husband', thumb: '/vintagetee/artwork/valentines/hot_husband_thumb.webp', full: '/vintagetee/artwork/valentines/hot_husband.webp' },
-    { id: 'wife', thumb: '/vintagetee/artwork/valentines/hot_wife_thumb.webp', full: '/vintagetee/artwork/valentines/hot_wife.webp' }
+    { id: 'thrasher', name: 'BOLD', thumb: '/images/text_styles_ai/thumbs/41-THRASHER-1757722445.webp' },
+    { id: 'country', name: 'VINTAGE', thumb: '/images/text_styles_ai/thumbs/48-COUNTRY-1758001889.webp' },
+    { id: 'racing', name: 'RACING', thumb: '/images/text_styles_ai/thumbs/56-RACING-1758019123.webp' }
   ];
 
   const adultSizes = ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
@@ -90,9 +83,9 @@ const CustomTeeDesigner = () => {
   useEffect(() => {
     if (canvasRef.current && !canvas) {
       const fabricCanvas = new Canvas(canvasRef.current, {
-        width: 400,
-        height: 500,
-        backgroundColor: 'transparent'
+        width: 500,
+        height: 600,
+        backgroundColor: '#f5f5f5'
       });
       setCanvas(fabricCanvas);
       loadShirtBackground('black', fabricCanvas);
@@ -107,11 +100,20 @@ const CustomTeeDesigner = () => {
     const style = shirtStyles.find(s => s.id === styleId);
     if (style && canvasInstance) {
       FabricImage.fromURL(style.bgImage, { crossOrigin: 'anonymous' }).then((img) => {
+        const scale = Math.min(
+          canvasInstance.width / img.width,
+          canvasInstance.height / img.height
+        ) * 0.95;
+        
         img.set({
           selectable: false,
           evented: false,
-          scaleX: canvasInstance.width / img.width,
-          scaleY: canvasInstance.height / img.height
+          scaleX: scale,
+          scaleY: scale,
+          left: canvasInstance.width / 2,
+          top: canvasInstance.height / 2,
+          originX: 'center',
+          originY: 'center'
         });
         canvasInstance.backgroundImage = img;
         canvasInstance.renderAll();
@@ -153,11 +155,12 @@ const CustomTeeDesigner = () => {
   const addImageToCanvas = (imageUrl) => {
     if (!canvas) return;
     FabricImage.fromURL(imageUrl, { crossOrigin: 'anonymous' }).then((img) => {
+      const scale = Math.min(200 / img.width, 200 / img.height);
       img.set({
         left: canvas.width / 2,
         top: canvas.height / 2,
-        scaleX: 0.5,
-        scaleY: 0.5,
+        scaleX: scale,
+        scaleY: scale,
         originX: 'center',
         originY: 'center'
       });
@@ -235,8 +238,8 @@ const CustomTeeDesigner = () => {
       img.set({
         left: canvas.width / 2,
         top: canvas.height / 2,
-        scaleX: (canvas.width * 0.8) / img.width,
-        scaleY: (canvas.height * 0.8) / img.height,
+        scaleX: (canvas.width * 0.7) / img.width,
+        scaleY: (canvas.height * 0.7) / img.height,
         originX: 'center',
         originY: 'center'
       });
@@ -266,6 +269,7 @@ const CustomTeeDesigner = () => {
     setMainText('');
     setSecondaryText('');
     setBottomText('');
+    toast({ title: 'Design cleared' });
   };
 
   const saveDesign = async () => {
@@ -320,54 +324,69 @@ const CustomTeeDesigner = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen" style={{ backgroundColor: '#0a0a0a' }}>
       {/* Header */}
-      <header className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Custom Vintage Tee Designer</h1>
-            <p className="text-sm text-gray-600 mt-1">Create your own unique design</p>
-          </div>
-          <div className="flex gap-3">
-            <Button onClick={saveDesign} variant="outline">
-              <Save className="w-4 h-4 mr-2" />
-              Save Design
-            </Button>
-            <Button onClick={clearDesign} variant="outline">
-              <Trash2 className="w-4 h-4 mr-2" />
-              Clear
-            </Button>
+      <header className="border-b" style={{ backgroundColor: '#111', borderColor: '#222' }}>
+        <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="flex justify-between items-center">
+            <div>
+              <h1 className="text-4xl font-bold" style={{ 
+                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                letterSpacing: '0.5px'
+              }}>
+                ZERO CUSTOMS
+              </h1>
+              <p className="text-gray-400 mt-2 text-sm">Design Your Perfect Custom Tee</p>
+            </div>
+            <div className="flex gap-3">
+              <Button onClick={saveDesign} className="bg-purple-600 hover:bg-purple-700 text-white border-0">
+                <Save className="w-4 h-4 mr-2" />
+                Save
+              </Button>
+              <Button onClick={clearDesign} variant="outline" className="border-gray-700 text-gray-300 hover:bg-gray-800">
+                <Trash2 className="w-4 h-4 mr-2" />
+                Clear
+              </Button>
+            </div>
           </div>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="max-w-7xl mx-auto px-6 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Panel - Design Tools */}
           <div className="lg:col-span-2 space-y-4">
-            <Card className="p-6">
-              <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-5">
-                  <TabsTrigger value="design">Design</TabsTrigger>
-                  <TabsTrigger value="upload">Upload</TabsTrigger>
-                  <TabsTrigger value="ai">AI Images</TabsTrigger>
-                  <TabsTrigger value="text">Text</TabsTrigger>
-                  <TabsTrigger value="extras">Extras</TabsTrigger>
+            <Card className="p-6 border-gray-800" style={{ backgroundColor: '#111' }}>
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <TabsList className="grid w-full grid-cols-5 bg-gray-900">
+                  <TabsTrigger value="design" className="data-[state=active]:bg-purple-600">Design</TabsTrigger>
+                  <TabsTrigger value="upload" className="data-[state=active]:bg-purple-600">Upload</TabsTrigger>
+                  <TabsTrigger value="ai" className="data-[state=active]:bg-purple-600">AI Generate</TabsTrigger>
+                  <TabsTrigger value="text" className="data-[state=active]:bg-purple-600">Text</TabsTrigger>
+                  <TabsTrigger value="extras" className="data-[state=active]:bg-purple-600">Extras</TabsTrigger>
                 </TabsList>
 
                 {/* Style Selection */}
                 <div className="mt-6">
-                  <h3 className="text-lg font-semibold mb-3">Choose Your Style</h3>
+                  <h3 className="text-lg font-semibold mb-3 text-white flex items-center gap-2">
+                    <Palette className="w-5 h-5 text-purple-500" />
+                    Choose Your Style
+                  </h3>
                   <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
                     {shirtStyles.map(style => (
                       <button
                         key={style.id}
                         onClick={() => handleStyleChange(style.id)}
-                        className={`p-2 rounded-lg border-2 transition-all hover:scale-105 ${
-                          selectedStyle === style.id ? 'border-blue-500 shadow-lg' : 'border-gray-200'
+                        className={`p-3 rounded-xl border-2 transition-all hover:scale-105 ${
+                          selectedStyle === style.id 
+                            ? 'border-purple-500 shadow-lg shadow-purple-500/50' 
+                            : 'border-gray-700 hover:border-purple-400'
                         }`}
+                        style={{ backgroundColor: '#1a1a1a' }}
                       >
-                        <img src={style.image} alt={style.name} className="w-full h-auto" />
+                        <img src={style.image} alt={style.name} className="w-full h-auto rounded" />
                       </button>
                     ))}
                   </div>
@@ -375,11 +394,11 @@ const CustomTeeDesigner = () => {
 
                 <TabsContent value="upload" className="mt-6 space-y-4">
                   <div>
-                    <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                      <Upload className="w-5 h-5" />
+                    <h3 className="text-lg font-semibold mb-3 flex items-center gap-2 text-white">
+                      <Upload className="w-5 h-5 text-purple-500" />
                       Upload Your Images
                     </h3>
-                    <p className="text-sm text-gray-600 mb-4">Upload high-quality images (JPG, PNG, WEBP). AI will remove backgrounds automatically.</p>
+                    <p className="text-sm text-gray-400 mb-4">Upload high-quality images. AI will automatically remove backgrounds.</p>
                     
                     <div className="flex items-center gap-3 mb-4">
                       <input
@@ -387,19 +406,23 @@ const CustomTeeDesigner = () => {
                         id="keepOriginal"
                         checked={keepOriginal}
                         onChange={(e) => setKeepOriginal(e.target.checked)}
-                        className="w-4 h-4"
+                        className="w-4 h-4 accent-purple-600"
                       />
-                      <label htmlFor="keepOriginal" className="text-sm">Keep original (don't remove background)</label>
+                      <label htmlFor="keepOriginal" className="text-sm text-gray-300">Keep original (don't remove background)</label>
                     </div>
 
-                    <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
+                    <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer transition-all" 
+                      style={{ borderColor: '#333', backgroundColor: '#1a1a1a' }}
+                      onMouseEnter={(e) => e.currentTarget.style.borderColor = '#667eea'}
+                      onMouseLeave={(e) => e.currentTarget.style.borderColor = '#333'}>
                       <div className="flex flex-col items-center justify-center pt-5 pb-6">
                         {isRemovingBg ? (
-                          <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+                          <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
                         ) : (
                           <>
-                            <ImageIcon className="w-8 h-8 text-gray-400 mb-2" />
-                            <p className="text-sm text-gray-600">Click to upload images</p>
+                            <ImageIcon className="w-8 h-8 text-gray-500 mb-2" />
+                            <p className="text-sm text-gray-400">Click to upload images</p>
+                            <p className="text-xs text-gray-500 mt-1">JPG, PNG, WEBP (max 8 images)</p>
                           </>
                         )}
                       </div>
@@ -413,37 +436,45 @@ const CustomTeeDesigner = () => {
                       />
                     </label>
 
-                    <div className="grid grid-cols-4 gap-3 mt-4">
-                      {uploadedImages.map((img, idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => addImageToCanvas(img)}
-                          className="border-2 border-gray-200 rounded-lg p-2 hover:border-blue-500 hover:shadow-lg transition-all"
-                        >
-                          <img src={img} alt="Uploaded" className="w-full h-auto" />
-                        </button>
-                      ))}
-                    </div>
+                    {uploadedImages.length > 0 && (
+                      <div className="grid grid-cols-4 gap-3 mt-4">
+                        {uploadedImages.map((img, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => addImageToCanvas(img)}
+                            className="border-2 rounded-lg p-2 transition-all hover:scale-105"
+                            style={{ borderColor: '#333', backgroundColor: '#1a1a1a' }}
+                            onMouseEnter={(e) => e.currentTarget.style.borderColor = '#667eea'}
+                            onMouseLeave={(e) => e.currentTarget.style.borderColor = '#333'}>
+                            <img src={img} alt="Uploaded" className="w-full h-auto rounded" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </TabsContent>
 
                 <TabsContent value="ai" className="mt-6 space-y-4">
                   <div>
-                    <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                      <Wand2 className="w-5 h-5" />
-                      Generate Images with AI
+                    <h3 className="text-lg font-semibold mb-3 flex items-center gap-2 text-white">
+                      <Wand2 className="w-5 h-5 text-purple-500" />
+                      AI Image Generator
                     </h3>
-                    <p className="text-sm text-gray-600 mb-4">Describe any image you want and AI will create it for you!</p>
+                    <p className="text-sm text-gray-400 mb-4">Describe any image and our AI will create it for you!</p>
                     
                     <Textarea
-                      placeholder="Example: A huge t-rex dinosaur showing its sharp teeth"
+                      placeholder="Example: A fierce dragon breathing fire with purple flames"
                       value={aiPrompt}
                       onChange={(e) => setAiPrompt(e.target.value)}
-                      className="mb-3"
+                      className="mb-3 bg-gray-900 border-gray-700 text-white"
                       rows={3}
                     />
                     
-                    <Button onClick={generateAIImage} disabled={isGenerating} className="w-full">
+                    <Button 
+                      onClick={generateAIImage} 
+                      disabled={isGenerating} 
+                      className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white border-0"
+                    >
                       {isGenerating ? (
                         <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Generating...</>
                       ) : (
@@ -457,9 +488,11 @@ const CustomTeeDesigner = () => {
                           <button
                             key={idx}
                             onClick={() => addImageToCanvas(img)}
-                            className="border-2 border-gray-200 rounded-lg p-2 hover:border-blue-500 hover:shadow-lg transition-all"
-                          >
-                            <img src={img} alt="Generated" className="w-full h-auto" />
+                            className="border-2 rounded-lg p-2 transition-all hover:scale-105"
+                            style={{ borderColor: '#333', backgroundColor: '#1a1a1a' }}
+                            onMouseEnter={(e) => e.currentTarget.style.borderColor = '#667eea'}
+                            onMouseLeave={(e) => e.currentTarget.style.borderColor = '#333'}>
+                            <img src={img} alt="Generated" className="w-full h-auto rounded" />
                           </button>
                         ))}
                       </div>
@@ -470,22 +503,26 @@ const CustomTeeDesigner = () => {
                 <TabsContent value="text" className="mt-6 space-y-6">
                   {/* Classic Text */}
                   <div>
-                    <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                      <Type className="w-5 h-5" />
-                      Add Classic Text
+                    <h3 className="text-lg font-semibold mb-3 flex items-center gap-2 text-white">
+                      <Type className="w-5 h-5 text-purple-500" />
+                      Add Text
                     </h3>
                     
                     <div className="space-y-4">
                       <div>
-                        <label className="text-sm font-medium">Main Text</label>
+                        <label className="text-sm font-medium text-gray-300">Main Text</label>
                         <div className="flex gap-2 mt-1">
                           <Input
                             value={mainText}
                             onChange={(e) => setMainText(e.target.value)}
                             placeholder="Enter main text"
                             maxLength={20}
+                            className="bg-gray-900 border-gray-700 text-white"
                           />
-                          <Button onClick={() => addTextToCanvas(mainText, { fontSize: mainTextSize, fill: textColor })}>
+                          <Button 
+                            onClick={() => addTextToCanvas(mainText, { fontSize: mainTextSize, fill: textColor })}
+                            className="bg-purple-600 hover:bg-purple-700"
+                          >
                             Add
                           </Button>
                         </div>
@@ -496,21 +533,21 @@ const CustomTeeDesigner = () => {
                             max="120"
                             value={mainTextSize}
                             onChange={(e) => setMainTextSize(Number(e.target.value))}
-                            className="flex-1"
+                            className="flex-1 accent-purple-600"
                           />
-                          <span className="text-sm">{mainTextSize}px</span>
+                          <span className="text-sm text-gray-400">{mainTextSize}px</span>
                           <div className="flex items-center gap-2">
-                            <span className="text-sm">Color:</span>
+                            <span className="text-sm text-gray-400">Color:</span>
                             <Dialog>
                               <DialogTrigger asChild>
                                 <button
-                                  className="w-8 h-8 rounded border-2 border-gray-300"
+                                  className="w-8 h-8 rounded border-2 border-gray-700"
                                   style={{ backgroundColor: textColor }}
                                 />
                               </DialogTrigger>
-                              <DialogContent>
+                              <DialogContent className="bg-gray-900 border-gray-700">
                                 <DialogHeader>
-                                  <DialogTitle>Pick a color</DialogTitle>
+                                  <DialogTitle className="text-white">Pick a color</DialogTitle>
                                 </DialogHeader>
                                 <HexColorPicker color={textColor} onChange={setTextColor} />
                               </DialogContent>
@@ -520,30 +557,38 @@ const CustomTeeDesigner = () => {
                       </div>
 
                       <div>
-                        <label className="text-sm font-medium">Secondary Text</label>
+                        <label className="text-sm font-medium text-gray-300">Secondary Text</label>
                         <div className="flex gap-2 mt-1">
                           <Input
                             value={secondaryText}
                             onChange={(e) => setSecondaryText(e.target.value)}
                             placeholder="Enter secondary text"
                             maxLength={20}
+                            className="bg-gray-900 border-gray-700 text-white"
                           />
-                          <Button onClick={() => addTextToCanvas(secondaryText, { fontSize: secondaryTextSize, fill: secondaryTextColor, top: canvas?.height / 2 + 60 })}>
+                          <Button 
+                            onClick={() => addTextToCanvas(secondaryText, { fontSize: secondaryTextSize, fill: secondaryTextColor, top: canvas?.height / 2 + 60 })}
+                            className="bg-purple-600 hover:bg-purple-700"
+                          >
                             Add
                           </Button>
                         </div>
                       </div>
 
                       <div>
-                        <label className="text-sm font-medium">Bottom Text</label>
+                        <label className="text-sm font-medium text-gray-300">Bottom Text</label>
                         <div className="flex gap-2 mt-1">
                           <Input
                             value={bottomText}
                             onChange={(e) => setBottomText(e.target.value)}
                             placeholder="Enter bottom text"
                             maxLength={20}
+                            className="bg-gray-900 border-gray-700 text-white"
                           />
-                          <Button onClick={() => addTextToCanvas(bottomText, { fontSize: bottomTextSize, fill: bottomTextColor, top: canvas?.height - 80 })}>
+                          <Button 
+                            onClick={() => addTextToCanvas(bottomText, { fontSize: bottomTextSize, fill: bottomTextColor, top: canvas?.height - 80 })}
+                            className="bg-purple-600 hover:bg-purple-700"
+                          >
                             Add
                           </Button>
                         </div>
@@ -552,20 +597,22 @@ const CustomTeeDesigner = () => {
                   </div>
 
                   {/* Stylized Text */}
-                  <div className="border-t pt-6">
-                    <h3 className="text-lg font-semibold mb-3">Add Stylized Text (AI)</h3>
-                    <p className="text-sm text-gray-600 mb-4">Choose a style and let AI create stunning text graphics</p>
+                  <div className="border-t border-gray-800 pt-6">
+                    <h3 className="text-lg font-semibold mb-3 text-white">AI Stylized Text</h3>
+                    <p className="text-sm text-gray-400 mb-4">Choose a style and let AI create stunning text graphics</p>
                     
-                    <div className="grid grid-cols-5 gap-2 mb-4 max-h-64 overflow-y-auto">
+                    <div className="grid grid-cols-5 gap-2 mb-4 max-h-64 overflow-y-auto p-1">
                       {textStyles.map(style => (
                         <button
                           key={style.id}
                           onClick={() => setSelectedTextStyle(style.id)}
-                          className={`p-1 rounded border-2 transition-all ${
-                            selectedTextStyle === style.id ? 'border-blue-500' : 'border-gray-200'
+                          className={`p-2 rounded border-2 transition-all hover:scale-105 ${
+                            selectedTextStyle === style.id ? 'border-purple-500 shadow-lg' : 'border-gray-700'
                           }`}
+                          style={{ backgroundColor: '#1a1a1a' }}
                         >
-                          <img src={style.thumb} alt={style.name} className="w-full h-auto" />
+                          <img src={style.thumb} alt={style.name} className="w-full h-auto rounded" />
+                          <p className="text-xs text-gray-400 mt-1">{style.name}</p>
                         </button>
                       ))}
                     </div>
@@ -575,13 +622,13 @@ const CustomTeeDesigner = () => {
                       onChange={(e) => setStylizedText(e.target.value)}
                       placeholder="Enter text to stylize"
                       maxLength={20}
-                      className="mb-3"
+                      className="mb-3 bg-gray-900 border-gray-700 text-white"
                     />
 
                     <Button
                       onClick={generateStylizedText}
                       disabled={isGeneratingText}
-                      className="w-full"
+                      className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700"
                     >
                       {isGeneratingText ? (
                         <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Generating...</>
@@ -595,46 +642,35 @@ const CustomTeeDesigner = () => {
                 <TabsContent value="extras" className="mt-6 space-y-6">
                   {/* Backgrounds */}
                   <div>
-                    <h3 className="text-lg font-semibold mb-3">Background Images</h3>
-                    <div className="grid grid-cols-6 gap-2 max-h-64 overflow-y-auto">
+                    <h3 className="text-lg font-semibold mb-3 text-white flex items-center gap-2">
+                      <Layers className="w-5 h-5 text-purple-500" />
+                      Background Images
+                    </h3>
+                    <div className="grid grid-cols-6 gap-2 max-h-64 overflow-y-auto p-1">
                       {backgrounds.map(bg => (
                         <button
                           key={bg.id}
                           onClick={() => addBackgroundToCanvas(bg)}
-                          className="border-2 border-gray-200 rounded hover:border-blue-500 transition-all"
-                        >
-                          <img src={bg.thumb} alt={`Background ${bg.id}`} className="w-full h-auto" />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Valentine's Stickers */}
-                  <div className="border-t pt-6">
-                    <h3 className="text-lg font-semibold mb-3">Valentine's Day Stickers</h3>
-                    <div className="grid grid-cols-6 gap-2">
-                      {valentines.map(v => (
-                        <button
-                          key={v.id}
-                          onClick={() => addImageToCanvas(v.full)}
-                          className="border-2 border-gray-200 rounded hover:border-blue-500 transition-all p-1"
-                        >
-                          <img src={v.thumb} alt={v.id} className="w-full h-auto" />
+                          className="border-2 rounded transition-all hover:scale-105"
+                          style={{ borderColor: '#333' }}
+                          onMouseEnter={(e) => e.currentTarget.style.borderColor = '#667eea'}
+                          onMouseLeave={(e) => e.currentTarget.style.borderColor = '#333'}>
+                          <img src={bg.thumb} alt={`Background ${bg.id}`} className="w-full h-auto rounded" />
                         </button>
                       ))}
                     </div>
                   </div>
 
                   {/* Decorative Elements */}
-                  <div className="border-t pt-6">
-                    <h3 className="text-lg font-semibold mb-3">Decorative Elements</h3>
+                  <div className="border-t border-gray-800 pt-6">
+                    <h3 className="text-lg font-semibold mb-3 text-white">Decorative Elements</h3>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="text-sm font-medium">Hearts</label>
+                        <label className="text-sm font-medium text-gray-300">Hearts</label>
                         <select
                           value={selectedHearts}
                           onChange={(e) => setSelectedHearts(e.target.value)}
-                          className="w-full mt-1 border rounded px-3 py-2"
+                          className="w-full mt-1 border rounded px-3 py-2 bg-gray-900 border-gray-700 text-white"
                         >
                           <option value="none">No Hearts</option>
                           <option value="v1">Hearts V1</option>
@@ -643,11 +679,11 @@ const CustomTeeDesigner = () => {
                         </select>
                       </div>
                       <div>
-                        <label className="text-sm font-medium">Flames</label>
+                        <label className="text-sm font-medium text-gray-300">Flames</label>
                         <select
                           value={selectedFlames}
                           onChange={(e) => setSelectedFlames(e.target.value)}
-                          className="w-full mt-1 border rounded px-3 py-2"
+                          className="w-full mt-1 border rounded px-3 py-2 bg-gray-900 border-gray-700 text-white"
                         >
                           <option value="none">No Flames</option>
                           <option value="v1">Flames V1</option>
@@ -656,11 +692,11 @@ const CustomTeeDesigner = () => {
                         </select>
                       </div>
                       <div>
-                        <label className="text-sm font-medium">Stars</label>
+                        <label className="text-sm font-medium text-gray-300">Stars</label>
                         <select
                           value={selectedStars}
                           onChange={(e) => setSelectedStars(e.target.value)}
-                          className="w-full mt-1 border rounded px-3 py-2"
+                          className="w-full mt-1 border rounded px-3 py-2 bg-gray-900 border-gray-700 text-white"
                         >
                           <option value="none">No Stars</option>
                           <option value="v1">Stars V1</option>
@@ -669,11 +705,11 @@ const CustomTeeDesigner = () => {
                         </select>
                       </div>
                       <div>
-                        <label className="text-sm font-medium">Lightning</label>
+                        <label className="text-sm font-medium text-gray-300">Lightning</label>
                         <select
                           value={selectedLightning}
                           onChange={(e) => setSelectedLightning(e.target.value)}
-                          className="w-full mt-1 border rounded px-3 py-2"
+                          className="w-full mt-1 border rounded px-3 py-2 bg-gray-900 border-gray-700 text-white"
                         >
                           <option value="none">No Lightning</option>
                           <option value="v1">Lightning V1</option>
@@ -691,13 +727,13 @@ const CustomTeeDesigner = () => {
           {/* Right Panel - Canvas & Sizes */}
           <div className="space-y-4">
             {/* Canvas Preview */}
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold mb-4">Design Preview</h3>
-              <div className="bg-gray-100 rounded-lg p-4 flex items-center justify-center">
-                <canvas ref={canvasRef} className="border border-gray-300 shadow-lg" />
+            <Card className="p-6 border-gray-800" style={{ backgroundColor: '#111' }}>
+              <h3 className="text-lg font-semibold mb-4 text-white">Design Preview</h3>
+              <div className="rounded-lg p-4 flex items-center justify-center" style={{ backgroundColor: '#1a1a1a' }}>
+                <canvas ref={canvasRef} className="shadow-2xl rounded" />
               </div>
               <div className="mt-4 flex gap-2">
-                <Button onClick={deleteSelected} variant="destructive" className="flex-1">
+                <Button onClick={deleteSelected} variant="destructive" className="flex-1 bg-red-600 hover:bg-red-700">
                   <Trash2 className="w-4 h-4 mr-2" />
                   Delete Selected
                 </Button>
@@ -705,20 +741,20 @@ const CustomTeeDesigner = () => {
             </Card>
 
             {/* Size Selection */}
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold mb-4">Select Sizes</h3>
+            <Card className="p-6 border-gray-800" style={{ backgroundColor: '#111' }}>
+              <h3 className="text-lg font-semibold mb-4 text-white">Select Sizes</h3>
               
               <div className="mb-4">
-                <h4 className="font-medium mb-2">Adult Sizes</h4>
+                <h4 className="font-medium mb-2 text-gray-300">Adult Sizes</h4>
                 <div className="grid grid-cols-4 gap-2">
                   {adultSizes.map(size => (
                     <button
                       key={size}
                       onClick={() => handleSizeToggle('adult', size)}
-                      className={`py-2 px-3 rounded border-2 transition-all ${
+                      className={`py-2 px-3 rounded-lg border-2 transition-all font-medium ${
                         selectedSizes.adult[size]
-                          ? 'bg-blue-500 text-white border-blue-500'
-                          : 'border-gray-300 hover:border-blue-300'
+                          ? 'bg-purple-600 text-white border-purple-600'
+                          : 'border-gray-700 text-gray-300 hover:border-purple-500'
                       }`}
                     >
                       {size}
@@ -728,16 +764,16 @@ const CustomTeeDesigner = () => {
               </div>
 
               <div>
-                <h4 className="font-medium mb-2">Kids Sizes (Only $39.95)</h4>
+                <h4 className="font-medium mb-2 text-gray-300">Kids Sizes <span className="text-green-500 text-xs">(Only $39.95)</span></h4>
                 <div className="grid grid-cols-4 gap-2">
                   {kidsSizes.map(size => (
                     <button
                       key={size}
                       onClick={() => handleSizeToggle('kids', size)}
-                      className={`py-2 px-3 rounded border-2 transition-all ${
+                      className={`py-2 px-3 rounded-lg border-2 transition-all font-medium ${
                         selectedSizes.kids[size]
-                          ? 'bg-green-500 text-white border-green-500'
-                          : 'border-gray-300 hover:border-green-300'
+                          ? 'bg-green-600 text-white border-green-600'
+                          : 'border-gray-700 text-gray-300 hover:border-green-500'
                       }`}
                     >
                       {size}
@@ -746,15 +782,20 @@ const CustomTeeDesigner = () => {
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t">
+              <div className="mt-6 pt-4 border-t border-gray-800">
                 <div className="flex justify-between items-center mb-4">
-                  <span className="text-lg font-semibold">Price:</span>
-                  <span className="text-2xl font-bold text-blue-600">$49.95</span>
+                  <span className="text-lg font-semibold text-gray-300">Price:</span>
+                  <span className="text-3xl font-bold" style={{ 
+                    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent'
+                  }}>$49.95</span>
                 </div>
-                <Button onClick={addToCart} className="w-full" size="lg">
+                <Button onClick={addToCart} className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white" size="lg">
                   <ShoppingCart className="w-5 h-5 mr-2" />
                   Add to Cart
                 </Button>
+                <p className="text-xs text-gray-500 text-center mt-2">Ships in 48 hours</p>
               </div>
             </Card>
           </div>
