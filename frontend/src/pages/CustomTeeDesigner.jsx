@@ -102,15 +102,16 @@ const CustomTeeDesigner = () => {
   const loadShirtBackground = (styleId, canvasInstance = canvas) => {
     const style = shirtStyles.find(s => s.id === styleId);
     if (style && canvasInstance) {
-      fabric.Image.fromURL(style.bgImage, (img) => {
+      FabricImage.fromURL(style.bgImage, { crossOrigin: 'anonymous' }).then((img) => {
         img.set({
           selectable: false,
           evented: false,
           scaleX: canvasInstance.width / img.width,
           scaleY: canvasInstance.height / img.height
         });
-        canvasInstance.setBackgroundImage(img, canvasInstance.renderAll.bind(canvasInstance));
-      }, { crossOrigin: 'anonymous' });
+        canvasInstance.backgroundImage = img;
+        canvasInstance.renderAll();
+      });
     }
   };
 
