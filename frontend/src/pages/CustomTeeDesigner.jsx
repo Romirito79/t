@@ -227,7 +227,7 @@ const CustomTeeDesigner = () => {
 
   const addBackgroundToCanvas = (bg) => {
     if (!canvas) return;
-    fabric.Image.fromURL(bg.full, (img) => {
+    FabricImage.fromURL(bg.full, { crossOrigin: 'anonymous' }).then((img) => {
       img.set({
         left: canvas.width / 2,
         top: canvas.height / 2,
@@ -239,7 +239,7 @@ const CustomTeeDesigner = () => {
       canvas.add(img);
       canvas.sendToBack(img);
       canvas.renderAll();
-    }, { crossOrigin: 'anonymous' });
+    });
   };
 
   const deleteSelected = () => {
