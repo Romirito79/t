@@ -577,7 +577,177 @@ const CustomTeeDesigner = () => {
             </div>
           </div>
 
-          {/* Rest of controls continue... Character limit reached */}
+          {/* Upload Images */}
+          <div style={sectionStyle}>
+            <div style={{ backgroundColor: '#e0f7fa', padding: '15px', borderRadius: '8px' }}>
+              <h4 style={{ margin: '0 0 10px 0', fontSize: '16px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Upload size={20} />
+                UPLOAD YOUR IMAGES
+              </h4>
+              <p style={{ fontSize: '12px', color: '#666', margin: '0 0 10px 0' }}>
+                (Allowed image types: JPG, PNG, WEBP, HEIC)
+              </p>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '15px' }}>
+                <input type=\"checkbox\" id=\"keepOriginal\" checked={keepOriginal} onChange={(e) => setKeepOriginal(e.target.checked)} />
+                <label htmlFor=\"keepOriginal\" style={{ fontSize: '13px' }}>Do not remove background. (Keep Original)</label>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', marginBottom: '15px', flexWrap: 'wrap' }}>
+                {imageStyles.map(style => (
+                  <label key={style.id} style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13px' }}>
+                    <input type=\"radio\" name=\"imageStyle\" value={style.id} checked={selectedImageStyle === style.id} onChange={() => setSelectedImageStyle(style.id)} />
+                    {style.name}
+                  </label>
+                ))}
+              </div>
+
+              <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '2px dashed #00bcd4', borderRadius: '8px', padding: '30px', cursor: 'pointer', backgroundColor: '#fff', marginBottom: '15px' }}>
+                {isRemovingBg ? <Loader2 className=\"animate-spin\" size={40} /> : (<><Upload size={40} color=\"#00bcd4\" /><span style={{ marginTop: '10px', fontSize: '14px', fontWeight: 'bold' }}>Upload Photo</span></>)}
+                <input type=\"file\" style={{ display: 'none' }} accept=\"image/*\" multiple onChange={handleImageUpload} disabled={isRemovingBg || uploadedImages.length >= 8} />
+              </label>
+
+              {uploadedImages.length > 0 && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
+                  {uploadedImages.map((img, idx) => (
+                    <button key={idx} onClick={() => addImageToCanvas(img)} style={{ border: '2px solid #ddd', borderRadius: '8px', padding: '5px', backgroundColor: '#fff', cursor: 'pointer' }}>
+                      <img src={img} alt=\"Uploaded\" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* AI Image Generation */}
+          <div style={sectionStyle}>
+            <div style={{ backgroundColor: '#e3f2fd', padding: '15px', borderRadius: '8px' }}>
+              <h4 style={{ margin: '0 0 10px 0', fontSize: '16px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Wand2 size={20} />
+                GENERATE YOUR IMAGES WITH AI
+              </h4>
+              <p style={{ fontSize: '12px', color: '#666', margin: '0 0 10px 0' }}>Prompt Example: A basketball on fire flying through the air</p>
+
+              <textarea value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)} placeholder=\"Begin typing to generate an image\" style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', minHeight: '80px', fontSize: '13px', marginBottom: '10px' }} />
+              <button onClick={generateAIImage} disabled={isGenerating} style={{ width: '100%', padding: '12px', backgroundColor: '#000', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '14px', fontWeight: 'bold', cursor: 'pointer' }}>
+                {isGenerating ? 'Generating...' : 'Generate'}
+              </button>
+
+              {generatedImages.length > 0 && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginTop: '15px' }}>
+                  {generatedImages.map((img, idx) => (
+                    <button key={idx} onClick={() => addImageToCanvas(img)} style={{ border: '2px solid #ddd', borderRadius: '8px', padding: '5px', backgroundColor: '#fff', cursor: 'pointer' }}>
+                      <img src={img} alt=\"Generated\" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Classic Text */}
+          <div style={sectionStyle}>
+            <div style={{ backgroundColor: '#f3e5f5', padding: '15px', borderRadius: '8px' }}>
+              <h4 style={{ margin: '0 0 15px 0', fontSize: '16px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Type size={20} />
+                ADD CLASSIC TEXT
+              </h4>
+
+              <div style={{ marginBottom: '15px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '5px' }}>Main Text</label>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input type=\"text\" value={mainText} onChange={(e) => setMainText(e.target.value)} placeholder=\"Add your main text\" maxLength={20} style={{ flex: 1, padding: '8px', border: '1px solid #ddd', borderRadius: '4px', fontSize: '13px' }} />
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <button style={{ width: '40px', height: '40px', border: '2px solid #ddd', borderRadius: '4px', backgroundColor: textColor, cursor: 'pointer' }} />
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader><DialogTitle>Pick a color</DialogTitle></DialogHeader>
+                      <HexColorPicker color={textColor} onChange={setTextColor} />
+                    </DialogContent>
+                  </Dialog>
+                </div>
+                <input type=\"range\" min=\"12\" max=\"120\" value={mainTextSize} onChange={(e) => setMainTextSize(Number(e.target.value))} style={{ width: '100%', marginTop: '8px' }} />
+                <div style={{ textAlign: 'right', fontSize: '12px', color: '#666' }}>{mainTextSize}px</div>
+              </div>
+
+              <button onClick={() => addTextToCanvas(mainText)} style={{ width: '100%', padding: '10px', backgroundColor: '#9c27b0', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '14px', fontWeight: 'bold', cursor: 'pointer' }}>
+                Add Text to Design
+              </button>
+            </div>
+          </div>
+
+          {/* Stylized Text */}
+          <div style={sectionStyle}>
+            <div style={{ backgroundColor: '#fff3e0', padding: '15px', borderRadius: '8px' }}>
+              <h4 style={{ margin: '0 0 10px 0', fontSize: '16px', fontWeight: 'bold' }}>ADD STYLISED TEXT</h4>
+              <p style={{ fontSize: '12px', color: '#666', margin: '0 0 15px 0' }}>Pick from our curated fonts list.</p>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '15px', maxHeight: '400px', overflowY: 'auto', padding: '5px' }}>
+                {textStyles.map(style => (
+                  <button key={style.id} onClick={() => setSelectedTextStyle(style.id)} style={{ border: selectedTextStyle === style.id ? '3px solid #ff9800' : '2px solid #ddd', borderRadius: '8px', padding: '8px', backgroundColor: '#000', cursor: 'pointer', aspectRatio: '1', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                    <img src={`/text_styles/${style.file}`} alt={style.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  </button>
+                ))}
+              </div>
+
+              <input type=\"text\" value={stylizedText} onChange={(e) => setStylizedText(e.target.value)} placeholder=\"Type your text here\" maxLength={20} style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', fontSize: '13px', marginBottom: '10px' }} />
+              <button onClick={generateStylizedText} disabled={isGeneratingText} style={{ width: '100%', padding: '12px', backgroundColor: '#000', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '14px', fontWeight: 'bold', cursor: 'pointer' }}>
+                {isGeneratingText ? 'Generating...' : 'Generate'}
+              </button>
+            </div>
+          </div>
+
+          {/* Valentine's Day */}
+          <div style={sectionStyle}>
+            <div style={{ backgroundColor: '#fce4ec', padding: '15px', borderRadius: '8px' }}>
+              <h4 style={{ margin: '0 0 10px 0', fontSize: '16px', fontWeight: 'bold' }}>
+                VALENTINE'S DAY <span style={{ backgroundColor: '#e91e63', color: '#fff', padding: '2px 8px', borderRadius: '12px', fontSize: '10px' }}>LIMITED EDITION</span>
+              </h4>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
+                <button onClick={() => setSelectedValentine('none')} style={{ padding: '20px 10px', border: selectedValentine === 'none' ? '3px solid #e91e63' : '2px solid #ddd', borderRadius: '8px', backgroundColor: '#000', color: '#fff', cursor: 'pointer', fontSize: '12px', fontWeight: 'bold' }}>
+                  NONE
+                </button>
+                {valentines.map(v => (
+                  <button key={v.id} onClick={() => { setSelectedValentine(v.id); addImageToCanvas(v.thumb); }} style={{ padding: '4px', border: selectedValentine === v.id ? '3px solid #e91e63' : '2px solid #ddd', borderRadius: '8px', backgroundColor: '#fff', cursor: 'pointer' }}>
+                    <img src={v.thumb} alt={v.name} style={{ width: '100%', height: 'auto' }} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Add More Stuff */}
+          <div style={sectionStyle}>
+            <div style={{ backgroundColor: '#f5f5f5', padding: '15px', borderRadius: '8px' }}>
+              <h4 style={{ margin: '0 0 15px 0', fontSize: '16px', fontWeight: 'bold' }}>ADD MORE STUFF!</h4>
+
+              <div style={{ marginBottom: '20px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '10px' }}>Background Image</label>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '8px', maxHeight: '200px', overflowY: 'auto', padding: '5px' }}>
+                  {backgrounds.map(bg => (
+                    <button key={bg.id} onClick={() => addBackgroundToCanvas(bg)} style={{ border: selectedBackground === bg.id ? '3px solid #4CAF50' : '2px solid #ddd', borderRadius: '4px', padding: '4px', backgroundColor: '#fff', cursor: 'pointer', aspectRatio: '1' }}>
+                      <img src={bg.thumb} alt={bg.name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '2px' }} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '15px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '10px' }}>Emojis & Elements</label>
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  <button onClick={() => addEmojiToCanvas('hearts')} style={{ padding: '8px 12px', border: '2px solid #ddd', borderRadius: '4px', backgroundColor: '#fff', cursor: 'pointer', fontSize: '13px' }}>❤️ Hearts</button>
+                  <button onClick={() => addEmojiToCanvas('flames')} style={{ padding: '8px 12px', border: '2px solid #ddd', borderRadius: '4px', backgroundColor: '#fff', cursor: 'pointer', fontSize: '13px' }}>🔥 Flames</button>
+                  <button onClick={() => addEmojiToCanvas('stars')} style={{ padding: '8px 12px', border: '2px solid #ddd', borderRadius: '4px', backgroundColor: '#fff', cursor: 'pointer', fontSize: '13px' }}>⭐ Stars</button>
+                  <button onClick={() => addEmojiToCanvas('lightning')} style={{ padding: '8px 12px', border: '2px solid #ddd', borderRadius: '4px', backgroundColor: '#fff', cursor: 'pointer', fontSize: '13px' }}>⚡ Lightning</button>
+                  <button onClick={() => addEmojiToCanvas('rainbow')} style={{ padding: '8px 12px', border: '2px solid #ddd', borderRadius: '4px', backgroundColor: '#fff', cursor: 'pointer', fontSize: '13px' }}>🌈 Rainbow</button>
+                  <button onClick={() => addEmojiToCanvas('texture')} style={{ padding: '8px 12px', border: '2px solid #ddd', borderRadius: '4px', backgroundColor: '#fff', cursor: 'pointer', fontSize: '13px' }}>🎨 Texture</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <button
             onClick={() => setShowSizeModal(true)}
             style={{
