@@ -96,8 +96,12 @@ const CustomTeeDesigner = () => {
       });
       setCanvas(fabricCanvas);
       loadShirtBackground('black', fabricCanvas);
+      
+      return () => {
+        fabricCanvas.dispose();
+      };
     }
-  }, []);
+  }, [canvas]);
 
   const loadShirtBackground = (styleId, canvasInstance = canvas) => {
     const style = shirtStyles.find(s => s.id === styleId);
