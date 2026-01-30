@@ -89,7 +89,7 @@ const CustomTeeDesigner = () => {
 
   useEffect(() => {
     if (canvasRef.current && !canvas) {
-      const fabricCanvas = new fabric.Canvas(canvasRef.current, {
+      const fabricCanvas = new Canvas(canvasRef.current, {
         width: 400,
         height: 500,
         backgroundColor: 'transparent'
