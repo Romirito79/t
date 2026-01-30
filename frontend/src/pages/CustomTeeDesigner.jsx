@@ -767,6 +767,46 @@ const CustomTeeDesigner = () => {
           </button>
         </div>
       </div>
+
+      {/* Size Selection Modal */}
+      {showSizeModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+          <div style={{ backgroundColor: '#fff', borderRadius: '8px', padding: '30px', maxWidth: '600px', width: '90%', maxHeight: '80vh', overflowY: 'auto' }}>
+            <h2 style={{ margin: '0 0 20px 0', fontSize: '24px', fontWeight: 'bold' }}>Choose your sizes</h2>
+
+            <div style={{ marginBottom: '30px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '15px' }}>Adult Sizes</h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
+                {adultSizes.map(size => (
+                  <button key={size} onClick={() => handleSizeToggle('adult', size)} style={{ padding: '15px', border: '2px solid ' + (selectedSizes.adult[size] ? '#4CAF50' : '#ddd'), borderRadius: '8px', backgroundColor: selectedSizes.adult[size] ? '#e8f5e9' : '#fff', cursor: 'pointer', fontSize: '16px', fontWeight: 'bold' }}>
+                    {size}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ marginBottom: '30px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '15px' }}>Kids Sizes (Only $39.95)</h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
+                {kidsSizes.map(size => (
+                  <button key={size} onClick={() => handleSizeToggle('kids', size)} style={{ padding: '15px', border: '2px solid ' + (selectedSizes.kids[size] ? '#FF9800' : '#ddd'), borderRadius: '8px', backgroundColor: selectedSizes.kids[size] ? '#fff3e0' : '#fff', cursor: 'pointer', fontSize: '16px', fontWeight: 'bold' }}>
+                    {size}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button onClick={() => setShowSizeModal(false)} style={{ flex: 1, padding: '15px', backgroundColor: '#9e9e9e', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer' }}>
+                Cancel
+              </button>
+              <button onClick={handleAddToCart} style={{ flex: 2, padding: '15px', backgroundColor: '#4CAF50', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer' }}>
+                Add to cart
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
