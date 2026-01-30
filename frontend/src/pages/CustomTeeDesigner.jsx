@@ -554,5 +554,3 @@ const headingStyle = {
 };
 
 export default CustomTeeDesigner;
-
-export default CustomTeeDesigner;
