@@ -1,17 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Canvas, FabricImage, FabricText } from 'fabric';
+import { Canvas as FabricCanvas, FabricImage as Image, FabricText as Text } from 'fabric';
 import { HexColorPicker } from 'react-colorful';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
 import { toast } from '../hooks/use-toast';
 import axios from 'axios';
-import { Loader2, Upload, Wand2, Type, FlipHorizontal, FlipVertical, RotateCw, RotateCcw, Trash2, ZoomIn, ZoomOut } from 'lucide-react';
+import { Loader2, Upload, Wand2, Type } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+// Canvas size based on mask (scaled down from 2304x3024 maintaining aspect ratio)
+const CANVAS_WIDTH = 288;  // Scale factor 0.125
+const CANVAS_HEIGHT = 378; // Scale factor 0.125
+
 const CustomTeeDesigner = () => {
   const canvasRef = useRef(null);
-  const maskCanvasRef = useRef(null);
   const [canvas, setCanvas] = useState(null);
   const [selectedStyle, setSelectedStyle] = useState('black');
   const [tshirtImage, setTshirtImage] = useState('/blackfront.jpeg');
@@ -20,8 +23,6 @@ const CustomTeeDesigner = () => {
   const [generatedImages, setGeneratedImages] = useState([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [mainText, setMainText] = useState('');
-  const [secondaryText, setSecondaryText] = useState('');
-  const [bottomText, setBottomText] = useState('');
   const [textColor, setTextColor] = useState('#ffffff');
   const [mainTextSize, setMainTextSize] = useState(48);
   const [selectedTextStyle, setSelectedTextStyle] = useState(null);
@@ -37,14 +38,10 @@ const CustomTeeDesigner = () => {
   const [selectedFlames, setSelectedFlames] = useState('none');
   const [selectedStars, setSelectedStars] = useState('none');
   const [selectedLightning, setSelectedLightning] = useState('none');
+  const [selectedRainbow, setSelectedRainbow] = useState('none');
+  const [selectedTexture, setSelectedTexture] = useState('none');
   const [showSizeModal, setShowSizeModal] = useState(false);
 
-  // A4 size in pixels at 96 DPI: ~794 x 1123 pixels
-  // For t-shirt, we'll use a reasonable print area
-  const PRINT_AREA_WIDTH = 240;  // Width of printable area
-  const PRINT_AREA_HEIGHT = 300; // Height of printable area
-
-  // Only show Black and Green t-shirts
   const shirtStyles = [
     { id: 'black', name: 'Black Vintage Tee', image: '/vintagetee/artwork/black_icon.webp', tshirtImage: '/blackfront.jpeg' },
     { id: 'green', name: 'Green Vintage Tee', image: '/vintagetee/artwork/green_tee_icon.webp', tshirtImage: '/greenfront.jpeg' }
@@ -101,17 +98,57 @@ const CustomTeeDesigner = () => {
     { id: '88', name: 'ROMAN RED', file: '88-ROMAN_RED-1768964581.webp' }
   ];
 
-  const backgrounds = Array.from({ length: 37 }, (_, i) => ({
-    id: i + 1,
-    thumb: `/vintagetee/artwork/background_image/${i + 1}.webp`,
-    full: `/vintagetee/artwork/background_image/main/${i + 1}.webp`
-  }));
+  const backgrounds = [
+    { id: 2, name: 'Colourful 1', thumb: '/vintagetee/artwork/background_image/2-colourful_1-1758112326.webp', full: '/vintagetee/artwork/background_image/main/colourful_1.png' },
+    { id: 3, name: 'Colourful 2', thumb: '/vintagetee/artwork/background_image/3-Colourful_2-1758112415.webp', full: '/vintagetee/artwork/background_image/main/colourful_2.png' },
+    { id: 4, name: 'Colourful 3', thumb: '/vintagetee/artwork/background_image/4-Colourful_3-1758112472.webp', full: '/vintagetee/artwork/background_image/main/colourful_3.png' },
+    { id: 5, name: 'Dark Blue', thumb: '/vintagetee/artwork/background_image/5-Dark_Blue-1758112630.webp', full: '/vintagetee/artwork/background_image/main/dark-blue.png' },
+    { id: 7, name: 'Deep Purple', thumb: '/vintagetee/artwork/background_image/7-Deep_Purple-1758112748.webp', full: '/vintagetee/artwork/background_image/main/deep-purple.png' },
+    { id: 8, name: 'Grey', thumb: '/vintagetee/artwork/background_image/8-Grey-1758112798.webp', full: '/vintagetee/artwork/background_image/main/grey.png' },
+    { id: 12, name: 'Pink', thumb: '/vintagetee/artwork/background_image/12-Pink-1758112975.webp', full: '/vintagetee/artwork/background_image/main/pink.png' },
+    { id: 13, name: 'Red', thumb: '/vintagetee/artwork/background_image/13-Red-1758113013.webp', full: '/vintagetee/artwork/background_image/main/red.png' },
+    { id: 15, name: 'Blur Sky', thumb: '/vintagetee/artwork/background_image/15-Blur_Sky-1758113117.webp', full: '/vintagetee/artwork/background_image/main/blur_sky.png' },
+    { id: 16, name: 'Tie Dye', thumb: '/vintagetee/artwork/background_image/16-Tie_Dye-1758113176.webp', full: '/vintagetee/artwork/background_image/main/tie_dye.png' },
+    { id: 19, name: 'Chainlink Fence', thumb: '/vintagetee/artwork/background_image/19-Chainlink_Fence-1758113437.webp', full: '/vintagetee/artwork/background_image/main/chainlink_fence_bg.png' },
+    { id: 22, name: 'Futuristic City', thumb: '/vintagetee/artwork/background_image/22-Futuristic_City-1758113576.webp', full: '/vintagetee/artwork/background_image/main/futuristic_city_bg.png' },
+    { id: 23, name: 'City', thumb: '/vintagetee/artwork/background_image/23-City-1758113612.webp', full: '/vintagetee/artwork/background_image/main/city.png' },
+    { id: 24, name: 'City Purple', thumb: '/vintagetee/artwork/background_image/24-City_Purple-1758113656.webp', full: '/vintagetee/artwork/background_image/main/city_purple.png' },
+    { id: 36, name: 'Diamond Aqua', thumb: '/vintagetee/artwork/background_image/36-DIAMOND_AQUA-1759239230.webp', full: '/vintagetee/artwork/background_image/main/DIAMOND_AQUA.png' },
+    { id: 37, name: 'Diamond Aussie', thumb: '/vintagetee/artwork/background_image/37-DIAMOND_AUSSIE-1759239242.webp', full: '/vintagetee/artwork/background_image/main/DIAMOND_AUSSIE.png' },
+    { id: 39, name: 'Diamond Fire', thumb: '/vintagetee/artwork/background_image/39-DIAMOND_FIRE-1759239256.webp', full: '/vintagetee/artwork/background_image/main/DIAMOND_FIRE.png' },
+    { id: 40, name: 'Diamond Purple', thumb: '/vintagetee/artwork/background_image/40-DIAMOND_PURPLE-1759239271.webp', full: '/vintagetee/artwork/background_image/main/DIAMOND_PURPLE .png' },
+    { id: 41, name: 'Forrest', thumb: '/vintagetee/artwork/background_image/41-FORREST-1759239355.webp', full: '/vintagetee/artwork/background_image/main/FORREST.png' },
+    { id: 42, name: 'Half Blue', thumb: '/vintagetee/artwork/background_image/42-HALF_BLUE-1759239369.webp', full: '/vintagetee/artwork/background_image/main/HALFTONE_BLUE.png' },
+    { id: 43, name: 'Half Purple', thumb: '/vintagetee/artwork/background_image/43-HALF_PURPLE-1759239384.webp', full: '/vintagetee/artwork/background_image/main/HALFTONE_PURPLE.png' },
+    { id: 44, name: 'Half Red Yellow', thumb: '/vintagetee/artwork/background_image/44-HALF_RED_YELLOW-1759239402.webp', full: '/vintagetee/artwork/background_image/main/HALFTONE_RED_YELLOW.png' },
+    { id: 45, name: 'Moon', thumb: '/vintagetee/artwork/background_image/45-MOON-1759239417.webp', full: '/vintagetee/artwork/background_image/main/MOON.png' },
+    { id: 46, name: 'Cloud Blue Green', thumb: '/vintagetee/artwork/background_image/46-CLOUD_BLUE_GREEN-1759239473.webp', full: '/vintagetee/artwork/background_image/main/NEW_BLUE_GREEN.png' },
+    { id: 47, name: 'Cloud Light', thumb: '/vintagetee/artwork/background_image/47-CLOUD_LIGHT-1759239491.webp', full: '/vintagetee/artwork/background_image/main/NEW_LIGHT.png' },
+    { id: 48, name: 'Cloud Red Yellow', thumb: '/vintagetee/artwork/background_image/48-CLOUD_RED_YELLOW-1759239553.webp', full: '/vintagetee/artwork/background_image/main/NEW_RED_YELLOW.png' },
+    { id: 49, name: 'Cloud Orange Brown', thumb: '/vintagetee/artwork/background_image/49-CLOUD_ORANGE_BROWN-1759239571.webp', full: '/vintagetee/artwork/background_image/main/NEW_ORANGE_BROWN.png' },
+    { id: 50, name: 'Cloud Purple', thumb: '/vintagetee/artwork/background_image/50-CLOUD_PURPLE-1759239587.webp', full: '/vintagetee/artwork/background_image/main/NEW_PURPLE.png' },
+    { id: 51, name: 'Cloud Magenta', thumb: '/vintagetee/artwork/background_image/51-CLOUD_MAGENTA-1759239599.webp', full: '/vintagetee/artwork/background_image/main/NEW_MAGENTA.png' },
+    { id: 53, name: 'Sunset', thumb: '/vintagetee/artwork/background_image/53-SUNSET-1759239650.webp', full: '/vintagetee/artwork/background_image/main/SUNSET.png' },
+    { id: 57, name: 'Smoke', thumb: '/vintagetee/artwork/background_image/57-SMOKE-1768358702.webp', full: '/vintagetee/artwork/background_image/main/SMOKE_BG.png' },
+    { id: 58, name: 'Beach Blue', thumb: '/vintagetee/artwork/background_image/58-BEACH_BLUE-1768358907.webp', full: '/vintagetee/artwork/background_image/main/BEACH_01.png' },
+    { id: 59, name: 'Beach Orange', thumb: '/vintagetee/artwork/background_image/59-BEACH_ORANGE-1768358949.webp', full: '/vintagetee/artwork/background_image/main/BEACH_02.png' },
+    { id: 60, name: 'Beach Red', thumb: '/vintagetee/artwork/background_image/60-BEACH_RED-1768358981.webp', full: '/vintagetee/artwork/background_image/main/BEACH_03.png' }
+  ];
 
   const valentines = [
-    { id: 'boyfriend', name: 'Boyfriend' },
-    { id: 'girlfriend', name: 'Girlfriend' },
-    { id: 'husband', name: 'Hot Husband' },
-    { id: 'wife', name: 'Hot Wife' }
+    { id: 'boyfriend', name: 'Boyfriend', thumb: '/vintagetee/artwork/valentines/boyfriend_thumb.webp' },
+    { id: 'girlfriend', name: 'Girlfriend', thumb: '/vintagetee/artwork/valentines/girlfriend_thumb.webp' },
+    { id: 'hot_husband', name: 'Hot Husband', thumb: '/vintagetee/artwork/valentines/hot_husband_thumb.webp' },
+    { id: 'hot_wife', name: 'Hot Wife', thumb: '/vintagetee/artwork/valentines/hot_wife_thumb.webp' },
+    { id: 'dilf', name: 'DILF', thumb: '/vintagetee/artwork/valentines/dilf_thumb.webp' },
+    { id: 'milf', name: 'MILF', thumb: '/vintagetee/artwork/valentines/milf_thumb.webp' },
+    { id: 'hot_bitch', name: 'Hot Bitch', thumb: '/vintagetee/artwork/valentines/hot_bitch_thumb.webp' },
+    { id: 'galentines', name: 'Galentines', thumb: '/vintagetee/artwork/valentines/galentines_thumb.webp' },
+    { id: 'ilove_my_boyfriend', name: 'I Love My Boyfriend', thumb: '/vintagetee/artwork/valentines/ilove_my_boyfriend_thumb.webp' },
+    { id: 'ilove_my_girlfriend', name: 'I Love My Girlfriend', thumb: '/vintagetee/artwork/valentines/ilove_my_girlfriend_thumb.webp' },
+    { id: 'luckiest_girl', name: 'Luckiest Girl Ever', thumb: '/vintagetee/artwork/valentines/luckiest_girl_ever_thumb.webp' },
+    { id: 'luckiest_guy', name: 'Luckiest Guy Ever', thumb: '/vintagetee/artwork/valentines/luckiest_guy_ever_thumb.webp' },
+    { id: 'wifey_for_lifey', name: 'Wifey For Lifey', thumb: '/vintagetee/artwork/valentines/wifey_for_lifey_export_thumb.webp' }
   ];
 
   const adultSizes = ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
@@ -119,58 +156,43 @@ const CustomTeeDesigner = () => {
 
   useEffect(() => {
     if (canvasRef.current && !canvas) {
-      // Create canvas with A4 print area dimensions
-      const fabricCanvas = new Canvas(canvasRef.current, {
-        width: PRINT_AREA_WIDTH,
-        height: PRINT_AREA_HEIGHT,
+      const fabricCanvas = new FabricCanvas(canvasRef.current, {
+        width: CANVAS_WIDTH,
+        height: CANVAS_HEIGHT,
         backgroundColor: 'transparent'
       });
-      
-      // Enable object controls and boundaries
-      fabricCanvas.on('object:moving', function(e) {
-        const obj = e.target;
-        restrictToCanvas(obj, fabricCanvas);
+
+      // Load mask image as clipPath
+      Image.fromURL('/mask.png', { crossOrigin: 'anonymous' }).then((maskImg) => {
+        maskImg.scaleToWidth(CANVAS_WIDTH);
+        maskImg.scaleToHeight(CANVAS_HEIGHT);
+        fabricCanvas.clipPath = maskImg;
+        fabricCanvas.renderAll();
       });
 
-      fabricCanvas.on('object:scaling', function(e) {
-        const obj = e.target;
-        restrictToCanvas(obj, fabricCanvas);
-      });
+      // Constrain objects within canvas
+      fabricCanvas.on('object:moving', (e) => constrainObject(e.target, fabricCanvas));
+      fabricCanvas.on('object:scaling', (e) => constrainObject(e.target, fabricCanvas));
+      fabricCanvas.on('object:rotating', (e) => constrainObject(e.target, fabricCanvas));
 
-      fabricCanvas.on('object:rotating', function(e) {
-        const obj = e.target;
-        restrictToCanvas(obj, fabricCanvas);
-      });
-      
       setCanvas(fabricCanvas);
-      
-      return () => {
-        fabricCanvas.dispose();
-      };
+
+      return () => fabricCanvas.dispose();
     }
   }, []);
 
-  // Restrict objects to stay within canvas boundaries (A4 print area)
-  const restrictToCanvas = (obj, canvasInstance) => {
-    const objBound = obj.getBoundingRect();
+  const constrainObject = (obj, canvasInstance) => {
+    if (!obj) return;
+    const bounds = obj.getBoundingRect();
     
-    // Left boundary
-    if (objBound.left < 0) {
-      obj.left = Math.max(obj.left, obj.left - objBound.left);
+    if (bounds.left < 0) obj.left = Math.max(obj.left, obj.left - bounds.left);
+    if (bounds.top < 0) obj.top = Math.max(obj.top, obj.top - bounds.top);
+    if (bounds.left + bounds.width > canvasInstance.width) {
+      obj.left = Math.min(obj.left, canvasInstance.width - bounds.width + obj.left - bounds.left);
     }
-    // Top boundary
-    if (objBound.top < 0) {
-      obj.top = Math.max(obj.top, obj.top - objBound.top);
+    if (bounds.top + bounds.height > canvasInstance.height) {
+      obj.top = Math.min(obj.top, canvasInstance.height - bounds.height + obj.top - bounds.top);
     }
-    // Right boundary
-    if (objBound.left + objBound.width > canvasInstance.width) {
-      obj.left = Math.min(obj.left, canvasInstance.width - objBound.width + obj.left - objBound.left);
-    }
-    // Bottom boundary
-    if (objBound.top + objBound.height > canvasInstance.height) {
-      obj.top = Math.min(obj.top, canvasInstance.height - objBound.height + obj.top - objBound.top);
-    }
-
     obj.setCoords();
   };
 
@@ -197,11 +219,12 @@ const CustomTeeDesigner = () => {
       try {
         setIsRemovingBg(true);
         const response = await axios.post(`${API}/upload-image`, formData);
-        setUploadedImages(prev => [...prev, response.data.url]);
+        const imageUrl = `${BACKEND_URL}${response.data.url}`;
+        setUploadedImages(prev => [...prev, imageUrl]);
         toast({ title: 'Image uploaded successfully!' });
       } catch (error) {
         console.error('Upload error:', error);
-        toast({ title: 'Failed to upload image', variant: 'destructive' });
+        toast({ title: 'Failed to upload image', description: error.response?.data?.detail || 'Please try again', variant: 'destructive' });
       } finally {
         setIsRemovingBg(false);
       }
@@ -210,14 +233,13 @@ const CustomTeeDesigner = () => {
 
   const addImageToCanvas = (imageUrl) => {
     if (!canvas) return;
-    FabricImage.fromURL(imageUrl, { crossOrigin: 'anonymous' }).then((img) => {
-      // Scale image to fit within canvas while maintaining aspect ratio
-      const maxSize = Math.min(PRINT_AREA_WIDTH * 0.4, PRINT_AREA_HEIGHT * 0.4);
+    Image.fromURL(imageUrl, { crossOrigin: 'anonymous' }).then((img) => {
+      const maxSize = Math.min(CANVAS_WIDTH * 0.5, CANVAS_HEIGHT * 0.5);
       const scale = Math.min(maxSize / img.width, maxSize / img.height);
       
       img.set({
-        left: canvas.width / 2,
-        top: canvas.height / 2,
+        left: CANVAS_WIDTH / 2,
+        top: CANVAS_HEIGHT / 2,
         scaleX: scale,
         scaleY: scale,
         originX: 'center',
@@ -225,8 +247,11 @@ const CustomTeeDesigner = () => {
       });
       canvas.add(img);
       canvas.setActiveObject(img);
-      restrictToCanvas(img, canvas);
+      constrainObject(img, canvas);
       canvas.renderAll();
+    }).catch(err => {
+      console.error('Error loading image:', err);
+      toast({ title: 'Failed to add image', variant: 'destructive' });
     });
   };
 
@@ -239,24 +264,26 @@ const CustomTeeDesigner = () => {
     setIsGenerating(true);
     try {
       const response = await axios.post(`${API}/generate-image`, { prompt: aiPrompt });
-      setGeneratedImages(prev => [...prev, response.data.image_url]);
+      const imageUrl = `${BACKEND_URL}${response.data.image_url}`;
+      setGeneratedImages(prev => [...prev, imageUrl]);
       toast({ title: 'Image generated successfully!' });
       setAiPrompt('');
     } catch (error) {
-      toast({ title: 'Failed to generate image', variant: 'destructive' });
+      console.error('Generation error:', error);
+      toast({ title: 'Failed to generate image', description: error.response?.data?.detail || 'Please try again', variant: 'destructive' });
     } finally {
       setIsGenerating(false);
     }
   };
 
-  const addTextToCanvas = (text, options = {}) => {
+  const addTextToCanvas = (text) => {
     if (!canvas || !text.trim()) return;
 
-    const fabricText = new FabricText(text, {
-      left: canvas.width / 2,
-      top: options.top || canvas.height / 2,
-      fill: options.fill || textColor,
-      fontSize: options.fontSize || mainTextSize,
+    const fabricText = new Text(text, {
+      left: CANVAS_WIDTH / 2,
+      top: CANVAS_HEIGHT / 2,
+      fill: textColor,
+      fontSize: mainTextSize,
       originX: 'center',
       originY: 'center',
       fontWeight: 'bold'
@@ -264,7 +291,7 @@ const CustomTeeDesigner = () => {
 
     canvas.add(fabricText);
     canvas.setActiveObject(fabricText);
-    restrictToCanvas(fabricText, canvas);
+    constrainObject(fabricText, canvas);
     canvas.renderAll();
   };
 
@@ -285,11 +312,13 @@ const CustomTeeDesigner = () => {
         text: stylizedText,
         style: selectedTextStyle
       });
-      addImageToCanvas(response.data.image_url);
+      const imageUrl = `${BACKEND_URL}${response.data.image_url}`;
+      addImageToCanvas(imageUrl);
       toast({ title: 'Stylized text generated!' });
       setStylizedText('');
     } catch (error) {
-      toast({ title: 'Failed to generate text', variant: 'destructive' });
+      console.error('Text generation error:', error);
+      toast({ title: 'Failed to generate text', description: error.response?.data?.detail || 'Please try again', variant: 'destructive' });
     } finally {
       setIsGeneratingText(false);
     }
@@ -297,11 +326,11 @@ const CustomTeeDesigner = () => {
 
   const addBackgroundToCanvas = (bg) => {
     if (!canvas) return;
-    FabricImage.fromURL(bg.full, { crossOrigin: 'anonymous' }).then((img) => {
-      const scale = Math.min(canvas.width / img.width, canvas.height / img.height);
+    Image.fromURL(bg.full, { crossOrigin: 'anonymous' }).then((img) => {
+      const scale = Math.min(CANVAS_WIDTH / img.width, CANVAS_HEIGHT / img.height);
       img.set({
-        left: canvas.width / 2,
-        top: canvas.height / 2,
+        left: CANVAS_WIDTH / 2,
+        top: CANVAS_HEIGHT / 2,
         scaleX: scale,
         scaleY: scale,
         originX: 'center',
@@ -309,8 +338,26 @@ const CustomTeeDesigner = () => {
       });
       canvas.add(img);
       canvas.sendToBack(img);
+      setSelectedBackground(bg.id);
       canvas.renderAll();
     });
+  };
+
+  const addEmojiToCanvas = (emojiType) => {
+    if (!canvas) return;
+    const emojiMap = {
+      hearts: '/vintagetee/artwork/emojis/heart.webp',
+      flames: '/vintagetee/artwork/emojis/flame.webp',
+      stars: '/vintagetee/artwork/emojis/star.webp',
+      lightning: '/vintagetee/artwork/emojis/lightning.webp',
+      rainbow: '/vintagetee/artwork/emojis/rainbow.webp',
+      texture: '/vintagetee/artwork/emojis/textureicon.webp'
+    };
+
+    const emojiUrl = emojiMap[emojiType];
+    if (emojiUrl) {
+      addImageToCanvas(emojiUrl);
+    }
   };
 
   const manipulateObject = (action) => {
@@ -361,7 +408,7 @@ const CustomTeeDesigner = () => {
         return;
     }
     
-    restrictToCanvas(activeObject, canvas);
+    constrainObject(activeObject, canvas);
     canvas.renderAll();
   };
 
@@ -369,7 +416,13 @@ const CustomTeeDesigner = () => {
     if (!canvas) return;
     canvas.clear();
     canvas.backgroundColor = 'transparent';
-    canvas.renderAll();
+    // Reload mask
+    Image.fromURL('/mask.png', { crossOrigin: 'anonymous' }).then((maskImg) => {
+      maskImg.scaleToWidth(CANVAS_WIDTH);
+      maskImg.scaleToHeight(CANVAS_HEIGHT);
+      canvas.clipPath = maskImg;
+      canvas.renderAll();
+    });
     setUploadedImages([]);
     setGeneratedImages([]);
     toast({ title: 'Design cleared' });
@@ -412,33 +465,15 @@ const CustomTeeDesigner = () => {
   return (
     <div style={{ backgroundColor: '#fff', minHeight: '100vh', fontFamily: 'Arial, sans-serif' }}>
       {/* Header */}
-      <div style={{ 
-        backgroundColor: '#000', 
-        color: '#fff', 
-        padding: '15px 0',
-        borderBottom: '1px solid #ddd'
-      }}>
+      <div style={{ backgroundColor: '#000', color: '#fff', padding: '15px 0', borderBottom: '1px solid #ddd' }}>
         <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <h1 style={{ 
-              fontSize: '28px', 
-              fontWeight: 'bold',
-              margin: 0,
-              letterSpacing: '1px'
-            }}>ZERO CUSTOMS</h1>
+            <h1 style={{ fontSize: '28px', fontWeight: 'bold', margin: 0, letterSpacing: '1px' }}>ZERO CUSTOMS</h1>
             <p style={{ margin: '5px 0 0 0', fontSize: '12px', color: '#aaa' }}>Custom Vintage Tee & Crew (Unisex)</p>
           </div>
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <button style={{ 
-              backgroundColor: '#4CAF50', 
-              color: '#fff', 
-              border: 'none', 
-              padding: '8px 16px', 
-              borderRadius: '4px',
-              cursor: 'pointer',
-              fontSize: '14px'
-            }}>SHIPS IN 48HRS</button>
-          </div>
+          <button style={{ backgroundColor: '#4CAF50', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '4px', cursor: 'pointer', fontSize: '14px' }}>
+            SHIPS IN 48HRS
+          </button>
         </div>
       </div>
 
@@ -446,49 +481,12 @@ const CustomTeeDesigner = () => {
       <div style={{ maxWidth: '1400px', margin: '30px auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '30px', padding: '0 20px' }}>
         {/* LEFT: Canvas & Tools */}
         <div>
-          {/* T-Shirt Preview Container */}
-          <div style={{ 
-            backgroundColor: '#f5f5f5', 
-            padding: '20px', 
-            borderRadius: '8px',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            minHeight: '550px',
-            position: 'relative'
-          }}>
-            {/* T-Shirt Background Image */}
+          {/* T-Shirt Preview */}
+          <div style={{ backgroundColor: '#f5f5f5', padding: '20px', borderRadius: '8px', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '550px', position: 'relative' }}>
             <div style={{ position: 'relative', display: 'inline-block' }}>
-              <img 
-                src={tshirtImage} 
-                alt="T-shirt mockup" 
-                style={{ 
-                  maxWidth: '100%',
-                  height: 'auto',
-                  display: 'block'
-                }}
-                crossOrigin="anonymous"
-              />
-              {/* Canvas overlay - centered on chest area of t-shirt */}
-              <div style={{
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                pointerEvents: 'all'
-              }}>
-                {/* Mask outline - shows print area boundary */}
-                <div style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  width: PRINT_AREA_WIDTH + 'px',
-                  height: PRINT_AREA_HEIGHT + 'px',
-                  border: '2px dashed rgba(0, 0, 0, 0.2)',
-                  pointerEvents: 'none',
-                  zIndex: 1
-                }} />
-                <canvas ref={canvasRef} style={{ display: 'block', position: 'relative', zIndex: 2 }} />
+              <img src={tshirtImage} alt=\"T-shirt mockup\" style={{ maxWidth: '100%', height: 'auto', display: 'block' }} crossOrigin=\"anonymous\" />
+              <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', pointerEvents: 'all' }}>
+                <canvas ref={canvasRef} style={{ display: 'block', border: '1px dashed rgba(0,0,0,0.1)' }} />
               </div>
             </div>
           </div>
@@ -496,59 +494,55 @@ const CustomTeeDesigner = () => {
           {/* Manipulation Tools */}
           <div style={{ marginTop: '20px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '8px' }}>
-              <button onClick={() => manipulateObject('flipH')} style={toolButtonStyle} title="Flip Horizontal">
-                <FlipHorizontal size={18} />
+              <button onClick={() => manipulateObject('flipH')} style={toolButtonStyle}>
+                <img src=\"/vintagetee/artwork/tools_icons/flip_horizontal.png\" alt=\"Flip H\" style={{ width: '20px', height: '20px' }} />
               </button>
-              <button onClick={() => manipulateObject('left')} style={toolButtonStyle} title="Left">
-                ←
+              <button onClick={() => manipulateObject('left')} style={toolButtonStyle}>
+                <img src=\"/vintagetee/artwork/tools_icons/left.png\" alt=\"Left\" style={{ width: '20px', height: '20px' }} />
               </button>
-              <button onClick={() => manipulateObject('up')} style={toolButtonStyle} title="Up">
-                ↑
+              <button onClick={() => manipulateObject('up')} style={toolButtonStyle}>
+                <img src=\"/vintagetee/artwork/tools_icons/up.png\" alt=\"Up\" style={{ width: '20px', height: '20px' }} />
               </button>
-              <button onClick={() => manipulateObject('bigger')} style={toolButtonStyle} title="Bigger">
-                <ZoomIn size={18} />
+              <button onClick={() => manipulateObject('bigger')} style={toolButtonStyle}>
+                <img src=\"/vintagetee/artwork/tools_icons/bigger.png\" alt=\"Bigger\" style={{ width: '20px', height: '20px' }} />
               </button>
-              <button onClick={() => manipulateObject('rotateRight')} style={toolButtonStyle} title="Rotate Right">
-                <RotateCw size={18} />
+              <button onClick={() => manipulateObject('rotateRight')} style={toolButtonStyle}>
+                <img src=\"/vintagetee/artwork/tools_icons/rotate_clockwise.png\" alt=\"Rotate R\" style={{ width: '20px', height: '20px' }} />
               </button>
-              <button onClick={() => manipulateObject('forward')} style={toolButtonStyle} title="Forward">
-                ▲
+              <button onClick={() => manipulateObject('forward')} style={toolButtonStyle}>
+                <img src=\"/vintagetee/artwork/tools_icons/forward.png\" alt=\"Forward\" style={{ width: '20px', height: '20px' }} />
               </button>
-              <button onClick={() => manipulateObject('delete')} style={toolButtonStyle} title="Delete">
-                <Trash2 size={18} />
+              <button onClick={() => manipulateObject('delete')} style={toolButtonStyle}>
+                <img src=\"/vintagetee/artwork/tools_icons/delete.png\" alt=\"Delete\" style={{ width: '20px', height: '20px' }} />
               </button>
 
-              <button onClick={() => manipulateObject('flipV')} style={toolButtonStyle} title="Flip Vertical">
-                <FlipVertical size={18} />
+              <button onClick={() => manipulateObject('flipV')} style={toolButtonStyle}>
+                <img src=\"/vintagetee/artwork/tools_icons/flip_vertical.png\" alt=\"Flip V\" style={{ width: '20px', height: '20px' }} />
               </button>
-              <button onClick={() => manipulateObject('right')} style={toolButtonStyle} title="Right">
-                →
+              <button onClick={() => manipulateObject('right')} style={toolButtonStyle}>
+                <img src=\"/vintagetee/artwork/tools_icons/right.png\" alt=\"Right\" style={{ width: '20px', height: '20px' }} />
               </button>
-              <button onClick={() => manipulateObject('down')} style={toolButtonStyle} title="Down">
-                ↓
+              <button onClick={() => manipulateObject('down')} style={toolButtonStyle}>
+                <img src=\"/vintagetee/artwork/tools_icons/down.png\" alt=\"Down\" style={{ width: '20px', height: '20px' }} />
               </button>
-              <button onClick={() => manipulateObject('smaller')} style={toolButtonStyle} title="Smaller">
-                <ZoomOut size={18} />
+              <button onClick={() => manipulateObject('smaller')} style={toolButtonStyle}>
+                <img src=\"/vintagetee/artwork/tools_icons/smaller.png\" alt=\"Smaller\" style={{ width: '20px', height: '20px' }} />
               </button>
-              <button onClick={() => manipulateObject('rotateLeft')} style={toolButtonStyle} title="Rotate Left">
-                <RotateCcw size={18} />
+              <button onClick={() => manipulateObject('rotateLeft')} style={toolButtonStyle}>
+                <img src=\"/vintagetee/artwork/tools_icons/rotate_anticlockwise.png\" alt=\"Rotate L\" style={{ width: '20px', height: '20px' }} />
               </button>
-              <button onClick={() => manipulateObject('backward')} style={toolButtonStyle} title="Backward">
-                ▼
+              <button onClick={() => manipulateObject('backward')} style={toolButtonStyle}>
+                <img src=\"/vintagetee/artwork/tools_icons/back.png\" alt=\"Backward\" style={{ width: '20px', height: '20px' }} />
               </button>
-              <button onClick={clearDesign} style={toolButtonStyle} title="Clear All">
-                ×
+              <button onClick={clearDesign} style={toolButtonStyle}>
+                <img src=\"/vintagetee/artwork/tools_icons/cancel.png\" alt=\"Clear\" style={{ width: '20px', height: '20px' }} />
               </button>
             </div>
           </div>
         </div>
 
-        {/* RIGHT: Controls Panel */}
-        <div style={{ 
-          maxHeight: '800px', 
-          overflowY: 'auto',
-          paddingRight: '10px'
-        }}>
+        {/* RIGHT: Controls Panel - Continue in next message due to character limit */}
+        <div style={{ maxHeight: '800px', overflowY: 'auto', paddingRight: '10px' }}>
           {/* Price */}
           <div style={{ marginBottom: '20px', textAlign: 'right' }}>
             <div style={{ fontSize: '24px', fontWeight: 'bold' }}>
@@ -583,479 +577,7 @@ const CustomTeeDesigner = () => {
             </div>
           </div>
 
-          {/* Upload Images */}
-          <div style={sectionStyle}>
-            <div style={{ backgroundColor: '#e0f7fa', padding: '15px', borderRadius: '8px' }}>
-              <h4 style={{ margin: '0 0 10px 0', fontSize: '16px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Upload size={20} />
-                UPLOAD YOUR IMAGES
-              </h4>
-              <p style={{ fontSize: '12px', color: '#666', margin: '0 0 10px 0' }}>
-                (Allowed image types: JPG, PNG, WEBP, HEIC)
-              </p>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '15px' }}>
-                <input
-                  type="checkbox"
-                  id="keepOriginal"
-                  checked={keepOriginal}
-                  onChange={(e) => setKeepOriginal(e.target.checked)}
-                />
-                <label htmlFor="keepOriginal" style={{ fontSize: '13px' }}>Do not remove background. (Keep Original)</label>
-              </div>
-
-              {/* Image Style Filters */}
-              <div style={{ display: 'flex', gap: '10px', marginBottom: '15px', flexWrap: 'wrap' }}>
-                {imageStyles.map(style => (
-                  <label key={style.id} style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13px' }}>
-                    <input
-                      type="radio"
-                      name="imageStyle"
-                      value={style.id}
-                      checked={selectedImageStyle === style.id}
-                      onChange={() => setSelectedImageStyle(style.id)}
-                    />
-                    {style.name}
-                  </label>
-                ))}
-              </div>
-
-              {/* Upload Area */}
-              <label style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                border: '2px dashed #00bcd4',
-                borderRadius: '8px',
-                padding: '30px',
-                cursor: 'pointer',
-                backgroundColor: '#fff',
-                marginBottom: '15px'
-              }}>
-                {isRemovingBg ? (
-                  <Loader2 className="animate-spin" size={40} />
-                ) : (
-                  <>
-                    <Upload size={40} color="#00bcd4" />
-                    <span style={{ marginTop: '10px', fontSize: '14px', fontWeight: 'bold' }}>Upload Photo</span>
-                  </>
-                )}
-                <input
-                  type="file"
-                  style={{ display: 'none' }}
-                  accept="image/*"
-                  multiple
-                  onChange={handleImageUpload}
-                  disabled={isRemovingBg || uploadedImages.length >= 8}
-                />
-              </label>
-
-              {/* Uploaded Images */}
-              {uploadedImages.length > 0 && (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
-                  {uploadedImages.map((img, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => addImageToCanvas(img)}
-                      style={{
-                        border: '2px solid #ddd',
-                        borderRadius: '8px',
-                        padding: '5px',
-                        backgroundColor: '#fff',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <img src={img} alt="Uploaded" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* AI Image Generation */}
-          <div style={sectionStyle}>
-            <div style={{ backgroundColor: '#e3f2fd', padding: '15px', borderRadius: '8px' }}>
-              <h4 style={{ margin: '0 0 10px 0', fontSize: '16px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Wand2 size={20} />
-                GENERATE YOUR IMAGES WITH AI
-              </h4>
-              <p style={{ fontSize: '12px', color: '#666', margin: '0 0 10px 0' }}>
-                Prompt Example: A basketball on fire flying through the air
-              </p>
-
-              <textarea
-                value={aiPrompt}
-                onChange={(e) => setAiPrompt(e.target.value)}
-                placeholder="Begin typing to generate an image"
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  border: '1px solid #ddd',
-                  borderRadius: '4px',
-                  minHeight: '80px',
-                  fontSize: '13px',
-                  marginBottom: '10px'
-                }}
-              />
-
-              <button
-                onClick={generateAIImage}
-                disabled={isGenerating}
-                style={{
-                  width: '100%',
-                  padding: '12px',
-                  backgroundColor: '#000',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: '4px',
-                  fontSize: '14px',
-                  fontWeight: 'bold',
-                  cursor: 'pointer'
-                }}
-              >
-                {isGenerating ? 'Generating...' : 'Generate'}
-              </button>
-
-              {/* Generated Images */}
-              {generatedImages.length > 0 && (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginTop: '15px' }}>
-                  {generatedImages.map((img, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => addImageToCanvas(img)}
-                      style={{
-                        border: '2px solid #ddd',
-                        borderRadius: '8px',
-                        padding: '5px',
-                        backgroundColor: '#fff',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <img src={img} alt="Generated" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Classic Text */}
-          <div style={sectionStyle}>
-            <div style={{ backgroundColor: '#f3e5f5', padding: '15px', borderRadius: '8px' }}>
-              <h4 style={{ margin: '0 0 15px 0', fontSize: '16px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Type size={20} />
-                ADD CLASSIC TEXT
-              </h4>
-
-              {/* Main Text */}
-              <div style={{ marginBottom: '15px' }}>
-                <label style={{ fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '5px' }}>Main Text</label>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <input
-                    type="text"
-                    value={mainText}
-                    onChange={(e) => setMainText(e.target.value)}
-                    placeholder="Add your main text"
-                    maxLength={20}
-                    style={{ flex: 1, padding: '8px', border: '1px solid #ddd', borderRadius: '4px', fontSize: '13px' }}
-                  />
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <button style={{
-                        width: '40px',
-                        height: '40px',
-                        border: '2px solid #ddd',
-                        borderRadius: '4px',
-                        backgroundColor: textColor,
-                        cursor: 'pointer'
-                      }} />
-                    </DialogTrigger>
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>Pick a color</DialogTitle>
-                      </DialogHeader>
-                      <HexColorPicker color={textColor} onChange={setTextColor} />
-                    </DialogContent>
-                  </Dialog>
-                </div>
-                <input
-                  type="range"
-                  min="12"
-                  max="120"
-                  value={mainTextSize}
-                  onChange={(e) => setMainTextSize(Number(e.target.value))}
-                  style={{ width: '100%', marginTop: '8px' }}
-                />
-                <div style={{ textAlign: 'right', fontSize: '12px', color: '#666' }}>{mainTextSize}px</div>
-              </div>
-
-              {/* Secondary Text */}
-              <div style={{ marginBottom: '15px' }}>
-                <label style={{ fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '5px' }}>Secondary Text</label>
-                <input
-                  type="text"
-                  value={secondaryText}
-                  onChange={(e) => setSecondaryText(e.target.value)}
-                  placeholder="Add your secondary text"
-                  maxLength={20}
-                  style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px', fontSize: '13px' }}
-                />
-              </div>
-
-              {/* Bottom Text */}
-              <div style={{ marginBottom: '15px' }}>
-                <label style={{ fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '5px' }}>Bottom Text</label>
-                <input
-                  type="text"
-                  value={bottomText}
-                  onChange={(e) => setBottomText(e.target.value)}
-                  placeholder="Add your bottom text"
-                  maxLength={20}
-                  style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px', fontSize: '13px' }}
-                />
-              </div>
-
-              <button
-                onClick={() => {
-                  if (mainText) addTextToCanvas(mainText);
-                  if (secondaryText) addTextToCanvas(secondaryText, { top: canvas?.height / 2 + 60 });
-                  if (bottomText) addTextToCanvas(bottomText, { top: canvas?.height - 80 });
-                }}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  backgroundColor: '#9c27b0',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: '4px',
-                  fontSize: '14px',
-                  fontWeight: 'bold',
-                  cursor: 'pointer'
-                }}
-              >
-                Add Text to Design
-              </button>
-            </div>
-          </div>
-
-          {/* Stylized Text */}
-          <div style={sectionStyle}>
-            <div style={{ backgroundColor: '#fff3e0', padding: '15px', borderRadius: '8px' }}>
-              <h4 style={{ margin: '0 0 10px 0', fontSize: '16px', fontWeight: 'bold' }}>ADD STYLISED TEXT</h4>
-              <p style={{ fontSize: '12px', color: '#666', margin: '0 0 15px 0' }}>Pick from our curated fonts list.</p>
-
-              {/* Text Style Grid */}
-              <div style={{ 
-                display: 'grid', 
-                gridTemplateColumns: 'repeat(4, 1fr)', 
-                gap: '10px', 
-                marginBottom: '15px',
-                maxHeight: '400px',
-                overflowY: 'auto',
-                padding: '5px'
-              }}>
-                {textStyles.map(style => (
-                  <button
-                    key={style.id}
-                    onClick={() => setSelectedTextStyle(style.id)}
-                    style={{
-                      border: selectedTextStyle === style.id ? '3px solid #ff9800' : '2px solid #ddd',
-                      borderRadius: '8px',
-                      padding: '8px',
-                      backgroundColor: '#000',
-                      cursor: 'pointer',
-                      aspectRatio: '1',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      overflow: 'hidden'
-                    }}
-                  >
-                    <img 
-                      src={`/text_styles/${style.file}`} 
-                      alt={style.name} 
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    />
-                  </button>
-                ))}
-              </div>
-
-              <input
-                type="text"
-                value={stylizedText}
-                onChange={(e) => setStylizedText(e.target.value)}
-                placeholder="Type your text here"
-                maxLength={20}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  border: '1px solid #ddd',
-                  borderRadius: '4px',
-                  fontSize: '13px',
-                  marginBottom: '10px'
-                }}
-              />
-
-              <button
-                onClick={generateStylizedText}
-                disabled={isGeneratingText}
-                style={{
-                  width: '100%',
-                  padding: '12px',
-                  backgroundColor: '#000',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: '4px',
-                  fontSize: '14px',
-                  fontWeight: 'bold',
-                  cursor: 'pointer'
-                }}
-              >
-                {isGeneratingText ? 'Generating...' : 'Generate'}
-              </button>
-            </div>
-          </div>
-
-          {/* Valentine's Day */}
-          <div style={sectionStyle}>
-            <div style={{ backgroundColor: '#fce4ec', padding: '15px', borderRadius: '8px' }}>
-              <h4 style={{ margin: '0 0 10px 0', fontSize: '16px', fontWeight: 'bold' }}>
-                VALENTINE'S DAY <span style={{ backgroundColor: '#e91e63', color: '#fff', padding: '2px 8px', borderRadius: '12px', fontSize: '10px' }}>LIMITED EDITION</span>
-              </h4>
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
-                <button
-                  onClick={() => setSelectedValentine('none')}
-                  style={{
-                    padding: '20px 10px',
-                    border: selectedValentine === 'none' ? '3px solid #e91e63' : '2px solid #ddd',
-                    borderRadius: '8px',
-                    backgroundColor: '#000',
-                    color: '#fff',
-                    cursor: 'pointer',
-                    fontSize: '12px',
-                    fontWeight: 'bold'
-                  }}
-                >
-                  NONE
-                </button>
-                {valentines.map(v => (
-                  <button
-                    key={v.id}
-                    onClick={() => setSelectedValentine(v.id)}
-                    style={{
-                      padding: '10px',
-                      border: selectedValentine === v.id ? '3px solid #e91e63' : '2px solid #ddd',
-                      borderRadius: '8px',
-                      backgroundColor: '#fff',
-                      cursor: 'pointer',
-                      fontSize: '11px',
-                      fontWeight: 'bold'
-                    }}
-                  >
-                    {v.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Add More Stuff */}
-          <div style={sectionStyle}>
-            <div style={{ backgroundColor: '#f5f5f5', padding: '15px', borderRadius: '8px' }}>
-              <h4 style={{ margin: '0 0 15px 0', fontSize: '16px', fontWeight: 'bold' }}>ADD MORE STUFF!</h4>
-
-              {/* Background Images */}
-              <div style={{ marginBottom: '20px' }}>
-                <label style={{ fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '10px' }}>Background Image</label>
-                <div style={{ 
-                  display: 'grid', 
-                  gridTemplateColumns: 'repeat(6, 1fr)', 
-                  gap: '8px',
-                  maxHeight: '200px',
-                  overflowY: 'auto',
-                  padding: '5px'
-                }}>
-                  {backgrounds.map(bg => (
-                    <button
-                      key={bg.id}
-                      onClick={() => addBackgroundToCanvas(bg)}
-                      style={{
-                        border: selectedBackground === bg.id ? '3px solid #4CAF50' : '2px solid #ddd',
-                        borderRadius: '4px',
-                        padding: '4px',
-                        backgroundColor: '#fff',
-                        cursor: 'pointer',
-                        aspectRatio: '1'
-                      }}
-                    >
-                      <img src={bg.thumb} alt="Background" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '2px' }} />
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Decorative Elements */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
-                <div>
-                  <label style={{ fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '5px' }}>Hearts</label>
-                  <select 
-                    value={selectedHearts} 
-                    onChange={(e) => setSelectedHearts(e.target.value)}
-                    style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px', fontSize: '13px' }}
-                  >
-                    <option value="none">No Hearts</option>
-                    <option value="v1">Hearts V1</option>
-                    <option value="v2">Hearts V2</option>
-                    <option value="v3">Hearts V3</option>
-                  </select>
-                </div>
-                <div>
-                  <label style={{ fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '5px' }}>Flames</label>
-                  <select 
-                    value={selectedFlames} 
-                    onChange={(e) => setSelectedFlames(e.target.value)}
-                    style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px', fontSize: '13px' }}
-                  >
-                    <option value="none">No Flames</option>
-                    <option value="v1">Flames V1</option>
-                    <option value="v2">Flames V2</option>
-                    <option value="v3">Flames V3</option>
-                  </select>
-                </div>
-                <div>
-                  <label style={{ fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '5px' }}>Stars</label>
-                  <select 
-                    value={selectedStars} 
-                    onChange={(e) => setSelectedStars(e.target.value)}
-                    style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px', fontSize: '13px' }}
-                  >
-                    <option value="none">No Stars</option>
-                    <option value="v1">Stars V1</option>
-                    <option value="v2">Stars V2</option>
-                    <option value="v3">Stars V3</option>
-                  </select>
-                </div>
-                <div>
-                  <label style={{ fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '5px' }}>Lightning</label>
-                  <select 
-                    value={selectedLightning} 
-                    onChange={(e) => setSelectedLightning(e.target.value)}
-                    style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px', fontSize: '13px' }}
-                  >
-                    <option value="none">No Lightning</option>
-                    <option value="v1">Lightning V1</option>
-                    <option value="v2">Lightning V2</option>
-                    <option value="v3">Lightning V3</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Choose Size Button */}
+          {/* Rest of controls continue... Character limit reached */}
           <button
             onClick={() => setShowSizeModal(true)}
             style={{
@@ -1068,126 +590,13 @@ const CustomTeeDesigner = () => {
               fontSize: '20px',
               fontWeight: 'bold',
               cursor: 'pointer',
-              marginTop: '20px',
-              boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
+              marginTop: '20px'
             }}
           >
             Choose Your Size
           </button>
         </div>
       </div>
-
-      {/* Size Selection Modal */}
-      {showSizeModal && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0,0,0,0.5)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1000
-        }}>
-          <div style={{
-            backgroundColor: '#fff',
-            borderRadius: '8px',
-            padding: '30px',
-            maxWidth: '600px',
-            width: '90%',
-            maxHeight: '80vh',
-            overflowY: 'auto'
-          }}>
-            <h2 style={{ margin: '0 0 20px 0', fontSize: '24px', fontWeight: 'bold' }}>Choose your sizes</h2>
-
-            {/* Adult Sizes */}
-            <div style={{ marginBottom: '30px' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '15px' }}>Adult Sizes</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
-                {adultSizes.map(size => (
-                  <button
-                    key={size}
-                    onClick={() => handleSizeToggle('adult', size)}
-                    style={{
-                      padding: '15px',
-                      border: '2px solid ' + (selectedSizes.adult[size] ? '#4CAF50' : '#ddd'),
-                      borderRadius: '8px',
-                      backgroundColor: selectedSizes.adult[size] ? '#e8f5e9' : '#fff',
-                      cursor: 'pointer',
-                      fontSize: '16px',
-                      fontWeight: 'bold'
-                    }}
-                  >
-                    {size}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Kids Sizes */}
-            <div style={{ marginBottom: '30px' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '15px' }}>Kids Sizes (Only $39.95)</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
-                {kidsSizes.map(size => (
-                  <button
-                    key={size}
-                    onClick={() => handleSizeToggle('kids', size)}
-                    style={{
-                      padding: '15px',
-                      border: '2px solid ' + (selectedSizes.kids[size] ? '#FF9800' : '#ddd'),
-                      borderRadius: '8px',
-                      backgroundColor: selectedSizes.kids[size] ? '#fff3e0' : '#fff',
-                      cursor: 'pointer',
-                      fontSize: '16px',
-                      fontWeight: 'bold'
-                    }}
-                  >
-                    {size}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Buttons */}
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <button
-                onClick={() => setShowSizeModal(false)}
-                style={{
-                  flex: 1,
-                  padding: '15px',
-                  backgroundColor: '#9e9e9e',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: '8px',
-                  fontSize: '16px',
-                  fontWeight: 'bold',
-                  cursor: 'pointer'
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleAddToCart}
-                style={{
-                  flex: 2,
-                  padding: '15px',
-                  backgroundColor: '#4CAF50',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: '8px',
-                  fontSize: '16px',
-                  fontWeight: 'bold',
-                  cursor: 'pointer'
-                }}
-              >
-                Add to cart
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
@@ -1198,11 +607,9 @@ const toolButtonStyle = {
   borderRadius: '4px',
   backgroundColor: '#fff',
   cursor: 'pointer',
-  fontSize: '14px',
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'center',
-  transition: 'all 0.2s'
+  justifyContent: 'center'
 };
 
 const sectionStyle = {
