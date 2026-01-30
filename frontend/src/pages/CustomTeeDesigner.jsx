@@ -148,7 +148,7 @@ const CustomTeeDesigner = () => {
 
   const addImageToCanvas = (imageUrl) => {
     if (!canvas) return;
-    fabric.Image.fromURL(imageUrl, (img) => {
+    FabricImage.fromURL(imageUrl, { crossOrigin: 'anonymous' }).then((img) => {
       img.set({
         left: canvas.width / 2,
         top: canvas.height / 2,
@@ -160,7 +160,7 @@ const CustomTeeDesigner = () => {
       canvas.add(img);
       canvas.setActiveObject(img);
       canvas.renderAll();
-    }, { crossOrigin: 'anonymous' });
+    });
   };
 
   const generateAIImage = async () => {
